@@ -1,8 +1,8 @@
 ---
 author: d093w1z
 title: 'Automating Blog Publishing With Hugo, n8n & Obsidian: One Year Later'
-date: 2026-12-02T00:00:00.000Z
-publishDate: 2026-12-02T00:00:00.000Z
+date: 2026-08-05T00:00:00.000Z
+publishDate: 2026-08-05T00:00:00.000Z
 description: >-
   An update to my Obsidian to Hugo pipeline: images that publish only when a
   post uses them, guards against wiping the site, and getting ready for n8n v3.

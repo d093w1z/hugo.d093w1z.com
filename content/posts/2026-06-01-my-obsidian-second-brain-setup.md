@@ -1,8 +1,8 @@
 ---
 author: d093w1z
 title: 'My Obsidian Second Brain: PARA, a Work/Personal Split and a Few Scripts'
-date: 2026-12-01T00:00:00.000Z
-publishDate: 2026-12-01T00:00:00.000Z
+date: 2026-06-01T00:00:00.000Z
+publishDate: 2026-06-01T00:00:00.000Z
 description: >-
   How I turned an Obsidian vault that had become a filing cabinet into a second
   brain: PARA, a hard Work/Personal split, generated hub notes, scoped task
