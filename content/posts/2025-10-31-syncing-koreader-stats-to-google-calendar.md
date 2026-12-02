@@ -167,7 +167,7 @@ The patterns that emerged were surprisingly telling — the quiet pockets of tim
 
 ## Reflection
 
-![Pasted image 20251031225027](../../../../Assets/Files/Pasted%20image%2020251031225027.png)
+![Pasted image 20251031225027](/Assets/Files/Pasted%20image%2020251031225027.png)
 This entire automation started as a small curiosity — a way to surface data I already had. But it became something else: a lightweight reflection tool.
 There’s a quiet satisfaction in opening Google Calendar and seeing my reading woven between everything else I do.
 
@@ -177,4 +177,4 @@ It’s not quantified self in the strict sense. It’s just a quiet map of focus
 
 There’s still more to refine.
 Maybe integrate with [Obsidian](https://obsidian.md/) for weekly summaries, or visualise streaks directly from the data.
-For now, it does enough — a small, local system that listens, interprets, and tells me what I’ve already done without needing to ask.
+For now, it does enough — a small, local system that listens, interprets, and tells me what I’ve already done without needing to ask. 

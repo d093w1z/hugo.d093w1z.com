@@ -136,7 +136,7 @@ This gives n8n direct access to Obsidian’s `Published` folder without exposing
 
 ### Step 3: n8n Workflow — The Heart of the System
 
-![Pasted image 20251126212034](../../../../Assets/Files/Pasted%20image%2020251126212034.png)
+![Pasted image 20251126212034](/Assets/Files/Pasted%20image%2020251126212034.png)
 
 My workflow runs every 15 minutes and does the following:
 
