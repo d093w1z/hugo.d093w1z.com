@@ -67,7 +67,7 @@ Originally, a separate "Media" workflow mirrored my **entire** attachments folde
 
 The fix was to flip the model: the sync script now decides which images to publish by reading the posts themselves. It:
 
-1. finds every image embed in a post (both Obsidian `![image](/Assets/Files/image.png)` and Markdown `![alt](/Assets/Files/image.png)`, skipping fenced code blocks)
+1. finds every image embed in a post (both Obsidian `![[image.png]]` and Markdown `![alt](path/image.png)`, skipping code blocks and inline code)
 2. rewrites each one to a stable URL, `/Assets/Files/<name>`
 3. looks the file up by name in the attachments folder and copies **only those files** into the repo
 4. **prunes** every file under `static/Assets/` that no page in `content/` links to
@@ -83,8 +83,8 @@ function rewriteImages(body, used) {
     used.add(name);
     return `![${alt}](${URL_PREFIX}/${encodeURIComponent(name)})`;
   };
-  // odd chunks are fenced code blocks: leave them alone
-  return body.split(/(^```[\s\S]*?^```)/m).map((chunk, i) => {
+  // odd chunks are code (fenced blocks or inline `spans`): leave them alone
+  return body.split(/(^```[\s\S]*?^```|`[^`\n]+`)/m).map((chunk, i) => {
     if (i % 2) return chunk;
     chunk = chunk.replace(/!\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]/g, (m, name) => {
       const base = path.basename(name.trim());
@@ -103,7 +103,7 @@ A nice side effect: I write posts with normal Obsidian embeds, and they render b
 
 The first run after the change removed 72 files from the repo. The Media workflow is now switched off for good.
 
-One lesson I'm still acting on: deleting files from a repo doesn't remove them from its **history**. If something private ever lands in a public repo, cleaning it up properly means rewriting history (`git filter-repo`) and force-pushing, not just a new commit.
+Deleting files from a repo doesn't remove them from its **history**, so I also rewrote the history with `git filter-repo` to drop every leaked path, then force-pushed once. That broke the pipeline's own clone (its `git pull` refused the diverged history), which led to the next fix.
 
 ### 3. Guards against wiping the site
 
@@ -137,10 +137,10 @@ The push step now stages the content and media folders and exits early if nothin
 cd /mnt/shared-blog/hugo && \
 git add content/posts static/Assets && \
 git diff --cached --quiet && exit 0 || \
-(git commit -m "Sync Blog posts: …" && git push --force)
+(git commit -m "Sync Blog posts: …" && git push origin HEAD:main)
 ```
 
-The commit message lists the updated and deleted files from `sync.js`'s JSON output, so the repo history doubles as a publishing log.
+The push is a plain push now (the first version used `--force`): if the clone ever disagrees with GitHub, the run fails loudly instead of overwriting history. The commit message lists the updated and deleted files from `sync.js`'s JSON output, so the repo history doubles as a publishing log.
 
 ### 5. Ready for n8n v3
 
@@ -157,7 +157,7 @@ n8n's v3 migration report flagged both workflows: the old **Cron** node is remov
 Each of the two workflows (posts and project pages) runs every 15 minutes:
 
 1. **Schedule Trigger** (every 15 minutes)
-2. **Git pull** in the local Hugo clone
+2. **Reset** the local Hugo clone to GitHub (`git fetch && git reset --hard origin/main`). The clone is regenerated from the vault on every run, so it never needs local history, and it can't push stale commits back.
 3. **SSH**: guard + `rsync` the blog folder and the attachments to the shared mount
 4. **sync.js**: normalise frontmatter (`draft: false`, default author and date), rewrite image embeds, copy used images, delete removed posts, prune unused media
 5. **If** anything changed: commit with a generated message and push; otherwise do nothing
@@ -176,7 +176,6 @@ sync.js <srcDir> <dstDir>
 ## What's Still Rough
 
 * **Both workflows share one Git clone** and run on the same schedule, so they can occasionally race each other on `pull` or `push`. Merging them into one workflow (or offsetting their schedules) would fix it.
-* **`git push --force`** is a leftover from the first version. With a single writer it's harmless, but a normal push would fail loudly instead of silently overwriting history.
 * **Missing images only show up in the logs.** `sync.js` reports them in `missingMedia`, but nothing alerts me. A broken image can sit on the site until I notice it.
 
 ---
