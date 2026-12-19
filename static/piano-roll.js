@@ -16,6 +16,8 @@
   const TICKS_PER_16TH = 32;   // MidiWriter default TPQ=128 -> 16th = 32 ticks
   const VEL_LANE_H = 60;
   const HISTORY_LIMIT = 100;
+  const BAR_CHOICES = [2,4,8,16];
+  const SAVE_KEY = 'pianoRollV2', AUTOSAVE_KEY = 'pianoRollV2.auto';
 
   const SCALES = {
     major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10],
@@ -39,15 +41,16 @@
     nextId: 1,
   };
   let tool = 'draw';
-  let history = [], future = [];
+  let history = [], future = [], futureBeforePush = [];
   let clipboard = [];
 
   // Playback runtime state, kept separate from the editable document.
   const playback = {
     playing: false,
+    run: 0,                // bumped on every play/stop so stale async callbacks can bail out
     step: 0,
+    startStep: 0,          // set by clicking the ruler
     scheduledEvent: null,
-    synth: new Tone.PolySynth().toDestination(),
   };
 
   // ============================================================
@@ -61,7 +64,13 @@
   const velLaneEl = document.getElementById('velocity-lane');
   const marqueeEl = document.getElementById('marquee');
   const subline = document.getElementById('subline');
-  const cellEls = [];           // persistent grid cells, rebuilt only when bar count changes
+  const playheadEl = document.getElementById('playhead');
+  const statusEl = document.getElementById('status');
+  const bpmEl = document.getElementById('bpm');
+  const instrumentEl = document.getElementById('instrument');
+  const barsEl = document.getElementById('bars');
+  const rowEls = [];            // one element per pitch; grid lines are CSS gradients
+  const noteEls = new Map();    // note id -> element
 
   // ============================================================
   // Small geometry / data helpers
@@ -77,6 +86,14 @@
     if(bypass || !s) return clampCol(c);
     return clampCol(Math.round(c/s)*s);
   }
+  // Start of the snap cell under the pointer. Rounding here would put a new
+  // note in the next cell when clicking the right half of a snap unit.
+  function snapColDown(c, bypass){
+    const s = snapStepsVal();
+    return bypass || !s ? c : Math.floor(c/s)*s;
+  }
+  function getBpm(){ return Math.max(30, Math.min(300, parseInt(bpmEl.value,10) || 120)); }
+  function setStatus(msg){ statusEl.textContent = msg; }
   function clone(arr){ return JSON.parse(JSON.stringify(arr)); }
   function overlaps(a,b){ return a.col<b.col+b.len && a.col+a.len>b.col; }
   function velColor(v){
@@ -91,27 +108,42 @@
   }
 
   function deselectAll(){ doc.notes.forEach(n=>n.selected=false); }
-  function renderAll(){ renderNotes(); renderVel(); }
+  function renderAll(){ renderNotes(); renderVel(); scheduleAutosave(); }
 
   // ============================================================
   // History (undo/redo)
   // ============================================================
+  function snapshot(){ return {bars:doc.bars, notes:clone(doc.notes)}; }
+  function restore(s){
+    doc.notes = s.notes;
+    if(s.bars!==doc.bars) setBars(s.bars);
+    else renderAll();
+  }
   function pushHistory(){
-    history.push(clone(doc.notes));
+    setStatus(''); // a new edit makes the last message stale
+    history.push(snapshot());
     if(history.length>HISTORY_LIMIT) history.shift();
+    futureBeforePush = future;
     future = [];
+  }
+  // A click that only selects a note shouldn't cost an undo step or the redo stack.
+  function dropNoopHistory(){
+    const bare = ns => JSON.stringify(ns.map(n=>({...n, selected:false})));
+    const last = history[history.length-1];
+    if(last && last.bars===doc.bars && bare(last.notes)===bare(doc.notes)){
+      history.pop();
+      future = futureBeforePush;
+    }
   }
   function undo(){
     if(!history.length) return;
-    future.push(clone(doc.notes));
-    doc.notes = history.pop();
-    renderAll();
+    future.push(snapshot());
+    restore(history.pop());
   }
   function redo(){
     if(!future.length) return;
-    history.push(clone(doc.notes));
-    doc.notes = future.pop();
-    renderAll();
+    history.push(snapshot());
+    restore(future.pop());
   }
   // Runs a mutation as one undoable step and re-renders once it's done.
   function commit(mutator){
@@ -125,40 +157,38 @@
   // ============================================================
   function buildKeysAndGrid(){
     pianoEl.innerHTML='';
-    rollEl.querySelectorAll('.cell,.note').forEach(c=>c.remove());
-    cellEls.length = 0;
+    rowEls.forEach(r=>r.remove());
+    rowEls.length = 0;
 
     for(let r=0;r<ROWS;r++){
       const key = document.createElement('div');
       key.className = 'key ' + (isBlack(r)?'black':'');
       key.textContent = notes[r];
-      key.addEventListener('pointerdown', async ()=>{ await Tone.start(); playback.synth.triggerAttackRelease(notes[r],'8n'); });
+      key.addEventListener('pointerdown', e=>{
+        key.releasePointerCapture(e.pointerId); // lets a touch slide on to other keys
+        audition([r]);
+      });
+      key.addEventListener('pointerenter', e=>{ if(e.buttons & 1) audition([r]); });
       pianoEl.appendChild(key);
 
-      cellEls[r] = [];
-      for(let c=0;c<doc.cols;c++){
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        cell.style.height = ROW_H+'px';
-        cell.style.gridRow = r+1;
-        cell.style.gridColumn = c+1;
-        if((c+1)%STEPS_PER_BAR===0) cell.classList.add('bar-edge');
-        if((r+1)%12===0) cell.classList.add('oct-edge');
-        rollEl.appendChild(cell);
-        cellEls[r][c] = cell;
-      }
+      const row = document.createElement('div');
+      row.className = 'row' + (isBlack(r)?' black':'') + ((r+1)%12===0?' oct-edge':'');
+      row.style.top = (r*ROW_H)+'px';
+      row.style.height = ROW_H+'px';
+      rollEl.appendChild(row);
+      rowEls.push(row);
     }
-    rollEl.style.gridTemplateRows = `repeat(${ROWS}, ${ROW_H}px)`;
-    rollEl.appendChild(marqueeEl);
+    rollEl.style.height = (ROWS*ROW_H)+'px';
 
-    subline.textContent = `${doc.bars} bar${doc.bars>1?'s':''} · 1/16 grid · draw / select / chord / mute`;
+    subline.textContent = `${doc.bars} bars · 1/16 grid`;
     layoutGrid();
     highlightScale();
   }
 
   // Zoom-only relayout: rows/keys/cells stay put, only column pixel width changes.
   function layoutGrid(){
-    rollEl.style.gridTemplateColumns = `repeat(${doc.cols}, ${doc.cellW}px)`;
+    rollEl.style.setProperty('--cw', doc.cellW+'px');
+    rollEl.classList.toggle('dense', doc.cellW<8);
     rollEl.style.width = (doc.cols*doc.cellW)+'px';
     velLaneEl.style.width = (doc.cols*doc.cellW)+'px';
     buildRuler();
@@ -168,7 +198,8 @@
   function buildRuler(){
     rulerEl.innerHTML='';
     rulerEl.style.width = (doc.cols*doc.cellW)+'px';
-    for(let c=0;c<=doc.cols;c++){
+    const tickEvery = doc.cellW<8 ? 4 : 1; // beats only when zoomed out
+    for(let c=0;c<=doc.cols;c+=tickEvery){
       const t = document.createElement('div');
       t.className = 'tick' + (c%STEPS_PER_BAR===0?' bar':'');
       t.style.left = (c*doc.cellW)+'px';
@@ -183,47 +214,46 @@
     }
     const pl = document.createElement('div');
     pl.className='playline'; pl.id='ruler-playline';
-    pl.style.left='0px';
     rulerEl.appendChild(pl);
+    placePlayhead(playback.playing ? playback.step : playback.startStep);
   }
 
   function highlightScale(){
-    document.querySelectorAll('.key').forEach(k=>k.classList.remove('root-hl'));
-    for(let r=0;r<ROWS;r++) for(let c=0;c<doc.cols;c++) cellEls[r][c].classList.remove('scale-hl');
-
-    const rootSel = document.getElementById('root').value;
-    const scaleSel = document.getElementById('scale').value;
-    const rootSemi = semitoneOf[rootSel];
+    const rootSemi = semitoneOf[document.getElementById('root').value];
+    const offs = SCALES[document.getElementById('scale').value] || [];
     for(let r=0;r<ROWS;r++){
-      if(pitchClass(r)===rootSemi) pianoEl.children[r].classList.add('root-hl');
+      const rel = (pitchClass(r)-rootSemi+12)%12;
+      pianoEl.children[r].classList.toggle('root-hl', rel===0);
+      rowEls[r].classList.toggle('scale-hl', offs.includes(rel));
     }
-    if(!scaleSel) return;
-    const offs = SCALES[scaleSel];
-    for(let r=0;r<ROWS;r++){
-      const rel = ((pitchClass(r) - rootSemi)+12)%12;
-      if(offs.includes(rel)) for(let c=0;c<doc.cols;c++) cellEls[r][c].classList.add('scale-hl');
-    }
+    scheduleAutosave();
   }
   document.getElementById('root').addEventListener('change', highlightScale);
   document.getElementById('scale').addEventListener('change', highlightScale);
 
-  document.getElementById('bars').addEventListener('change', e=>{
-    pushHistory();
-    doc.bars = parseInt(e.target.value,10);
-    doc.cols = doc.bars*STEPS_PER_BAR;
+  function setBars(bars){
+    doc.bars = bars;
+    doc.cols = bars*STEPS_PER_BAR;
+    barsEl.value = String(bars);
+    playback.startStep = Math.min(playback.startStep, doc.cols-1);
     // Notes fully past the new grid are dropped; notes that only partly
     // overhang it are shortened to fit instead of being left overhanging.
     doc.notes = doc.notes
       .filter(n=>n.col<doc.cols)
       .map(n=> n.len>doc.cols-n.col ? {...n, len:clampLen(n.col,n.len)} : n);
     buildKeysAndGrid();
+  }
+  barsEl.addEventListener('change', ()=>{
+    pushHistory();
+    setBars(parseInt(barsEl.value,10));
   });
 
   // ============================================================
   // Notes / velocity rendering
   // ============================================================
   function renderNotes(){
-    rollEl.querySelectorAll('.note').forEach(n=>n.remove());
+    noteEls.forEach(el=>el.remove());
+    noteEls.clear();
     doc.notes.forEach(n=>{
       const el = document.createElement('div');
       el.className = 'note' + (n.selected?' selected':'') + (n.muted?' muted':'');
@@ -243,6 +273,7 @@
       rsz.style.width = Math.max(3, Math.min(8, noteWidthPx/3))+'px';
       el.appendChild(rsz);
       rollEl.appendChild(el);
+      noteEls.set(n.id, el);
     });
   }
 
@@ -264,7 +295,8 @@
   // ============================================================
   // Delegated pointer interaction over the whole grid
   // ============================================================
-  let drawing=null, moving=null, resizing=null, marquee=null, erasing=false;
+  let drawing=null, moving=null, resizing=null, marquee=null, erasing=null;
+  let gesturePushed=false;   // current gesture took an undo checkpoint
 
   function gridCoords(e){
     const rect = rollEl.getBoundingClientRect();
@@ -275,21 +307,23 @@
   rollEl.addEventListener('contextmenu', e=>e.preventDefault());
 
   rollEl.addEventListener('pointerdown', e=>{
+    if(!e.isPrimary) return; // ignore extra fingers mid-gesture
     if(e.button===1){ startPan(e); return; }
 
     const {x,y,col,row} = gridCoords(e);
     const noteEl = e.target.closest('.note');
 
-    if(e.button===2){
+    if(e.button===2 || (e.button===0 && tool==='erase')){
       pushHistory();
-      erasing = true;
+      gesturePushed = true;
+      erasing = {col,row};
       rollEl.setPointerCapture(e.pointerId);
       eraseAt(row,col);
       return;
     }
     if(e.button!==0) return;
 
-    if(noteEl && tool!=='draw' && tool!=='chord'){
+    if(noteEl && tool!=='chord'){
       const id = Number(noteEl.dataset.id);
       const n = doc.notes.find(x=>x.id===id);
       if(!n) return;
@@ -298,7 +332,7 @@
         commit(()=>{ n.muted = !n.muted; });
         return;
       }
-      // select tool
+      // select and draw tools: move / resize the note under the pointer
       const isRsz = e.target.classList.contains('rsz');
       if(e.shiftKey && !isRsz){
         n.selected = !n.selected;
@@ -307,9 +341,11 @@
       }
       if(!n.selected){ deselectAll(); n.selected = true; }
       pushHistory();
+      gesturePushed = true;
+      if(!isRsz) audition([n.row]);
 
       if(isRsz){
-        resizing = {note:n, dragged:false};
+        resizing = {note:n, startLen:n.len, dragged:false};
       } else {
         let group = doc.notes.filter(g=>g.selected);
         if(e.ctrlKey || e.metaKey){
@@ -322,7 +358,7 @@
         }
         moving = {
           orig: group.map(g=>({id:g.id,row:g.row,col:g.col,len:g.len})),
-          startCol:col, startRow:row, shiftLock:null
+          startCol:col, startRow:row, lastRow:row, shiftLock:null
         };
       }
       renderAll();
@@ -330,14 +366,17 @@
       return;
     }
 
-    // empty-area (or draw/chord tool clicking through a note)
+    // empty area (or the chord tool clicking through a note)
     if(tool==='draw'){
       pushHistory();
-      const startCol = snapCol(col, e.altKey);
+      gesturePushed = true;
+      deselectAll();
+      const startCol = snapColDown(col, e.altKey);
       clearOverlap(row,startCol,1,null);
       const n = {id:doc.nextId++, row, col:startCol, len:1, vel:100, muted:false, selected:false};
       doc.notes.push(n);
-      drawing = {note:n, startCol, dragged:false};
+      drawing = {note:n, startCol, downCol:col, dragged:false};
+      audition([row]);
       renderAll();
     } else if(tool==='select'){
       if(!e.shiftKey) deselectAll();
@@ -356,9 +395,16 @@
     if(!drawing && !moving && !resizing && !marquee && !erasing) return;
     const {x,y,col,row} = gridCoords(e);
 
-    if(erasing){ eraseAt(row,col); return; }
+    if(erasing){
+      // A fast swipe skips cells between events, so walk the line between them.
+      const dc = col-erasing.col, dr = row-erasing.row, steps = Math.max(Math.abs(dc), Math.abs(dr));
+      for(let i=1;i<=steps;i++) eraseAt(erasing.row+Math.round(dr*i/steps), erasing.col+Math.round(dc*i/steps));
+      erasing = {col,row};
+      return;
+    }
 
     if(drawing){
+      if(col===drawing.downCol && !drawing.dragged) return;
       drawing.dragged = true;
       const len = Math.max(1, col-drawing.startCol+1);
       drawing.note.len = len;
@@ -366,8 +412,10 @@
       renderAll();
     }
     if(resizing){
+      const len = Math.max(1, col-resizing.note.col+1);
+      if(len===resizing.startLen && !resizing.dragged) return;
       resizing.dragged = true;
-      resizing.note.len = Math.max(1, col-resizing.note.col+1);
+      resizing.note.len = len;
       renderAll();
     }
     if(moving){
@@ -392,6 +440,10 @@
         const n = doc.notes.find(x=>x.id===o.id);
         if(n){ n.col = o.col+dCol; n.row = o.row+dRow; }
       });
+      if(moving.startRow+dRow!==moving.lastRow){
+        moving.lastRow = moving.startRow+dRow;
+        audition([moving.lastRow]);
+      }
       renderAll();
     }
     if(marquee){
@@ -404,7 +456,7 @@
   });
 
   function finishPointer(e){
-    if(erasing){ erasing=false; }
+    erasing = null;
 
     if(drawing){
       const s = snapStepsVal();
@@ -413,7 +465,7 @@
       // note - otherwise a plain click can round 1 step up to a full snap
       // unit (e.g. Math.round(1/2)*2 === 2), silently inflating a 1-cell
       // click into a 2-cell note.
-      if(s && !e.altKey && drawing.dragged) len = Math.round(len/s)*s;
+      if(s && !e.altKey && drawing.dragged) len = Math.max(s, Math.round(len/s)*s);
       drawing.note.len = clampLen(drawing.note.col, len);
       clearOverlap(drawing.note.row, drawing.note.col, drawing.note.len, drawing.note.id);
       drawing = null;
@@ -422,7 +474,7 @@
     if(resizing){
       const s = snapStepsVal();
       let len = resizing.note.len;
-      if(s && !e.altKey && resizing.dragged) len = Math.round(len/s)*s;
+      if(s && !e.altKey && resizing.dragged) len = Math.max(s, Math.round(len/s)*s);
       resizing.note.len = clampLen(resizing.note.col, len);
       clearOverlap(resizing.note.row, resizing.note.col, resizing.note.len, resizing.note.id);
       resizing = null;
@@ -430,17 +482,18 @@
     }
     if(moving){
       const s = snapStepsVal();
-      if(s && !e.altKey && moving.orig.length){
+      const moved = moving.orig.some(o=>{ const n=doc.notes.find(x=>x.id===o.id); return n && n.col!==o.col; });
+      if(s && !e.altKey && moved){
         const anchor = moving.orig[0];
         const n = doc.notes.find(x=>x.id===anchor.id);
         if(n){
           const snapped = snapCol(n.col,false);
-          const extra = snapped - n.col;
+          // Clamp the snap for the group as a whole so its spacing survives at the edges.
+          const group = moving.orig.map(o=>doc.notes.find(x=>x.id===o.id)).filter(Boolean);
+          const extra = Math.max(-Math.min(...group.map(g=>g.col)),
+            Math.min(doc.cols-Math.max(...group.map(g=>g.col+g.len)), snapped-n.col));
           if(extra!==0){
-            moving.orig.forEach(o=>{
-              const nn = doc.notes.find(x=>x.id===o.id);
-              if(nn) nn.col = Math.max(0, Math.min(doc.cols-nn.len, nn.col+extra));
-            });
+            group.forEach(g=>{ g.col += extra; });
           }
         }
       }
@@ -463,6 +516,7 @@
       marqueeEl.style.display='none';
       marquee = null;
     }
+    if(gesturePushed){ gesturePushed = false; dropNoopHistory(); }
     stopPan();
   }
   rollEl.addEventListener('pointerup', finishPointer);
@@ -492,7 +546,9 @@
     const x = e.clientX-rect.left, y = e.clientY-rect.top;
     const col = clampCol(Math.floor(x/doc.cellW));
     const v = Math.round((1 - Math.max(0,Math.min(1,y/VEL_LANE_H)))*127);
-    doc.notes.filter(n=>n.col===col).forEach(n=>{ n.vel = Math.max(1,Math.min(127,v)); });
+    const here = doc.notes.filter(n=>n.col===col);
+    const picked = here.filter(n=>n.selected);
+    (picked.length ? picked : here).forEach(n=>{ n.vel = Math.max(1,Math.min(127,v)); });
     renderAll();
   }
 
@@ -502,10 +558,11 @@
   function stampChord(rootRow,col){
     const type = document.getElementById('chordtype').value;
     const offs = CHORDS[type];
-    const startCol = snapCol(col,false);
-    const len = 4;
+    const startCol = snapColDown(col,false);
+    const len = clampLen(startCol, 4);
     const inRange = offs.filter(off => rootRow-off>=0 && rootRow-off<ROWS);
     if(!inRange.length) return;
+    audition(inRange.map(off=>rootRow-off));
     commit(()=>{
       inRange.forEach(off=>{
         const r = rootRow - off;
@@ -513,6 +570,7 @@
         doc.notes.push({id:doc.nextId++, row:r, col:startCol, len, vel:100, muted:false, selected:false});
       });
     });
+    if(inRange.length<offs.length) setStatus('Part of that chord is above B5 and was left out.');
   }
 
   // ============================================================
@@ -543,8 +601,10 @@
     v = Math.max(parseInt(zoomInput.min,10), Math.min(parseInt(zoomInput.max,10), Math.round(v)));
     zoomInput.value = v;
     zoomValEl.textContent = v+'px';
+    const left = mainContainerEl.scrollLeft/doc.cellW;
     doc.cellW = v;
     layoutGrid();
+    mainContainerEl.scrollLeft = left*v;
   }
 
   // Width available for the actual column grid inside the scrolling
@@ -556,7 +616,7 @@
   }
 
   function zoomToFit(){
-    setZoom(gridViewportWidth()/doc.cols);
+    setZoom(Math.floor(gridViewportWidth()/doc.cols));
     mainContainerEl.scrollLeft = 0;
   }
 
@@ -580,15 +640,6 @@
   });
   document.getElementById('zoomFit').addEventListener('click', zoomToFit);
   document.getElementById('zoomSel').addEventListener('click', zoomToSelection);
-
-  // Forces the controls that mirror `doc` state (bars, zoom) back to the
-  // truth after init/load/import. Browsers can restore stale <select>/
-  // <input> values from a previous session on reload, which otherwise
-  // leaves the UI showing e.g. "2 bars" while the document actually has 4.
-  function syncControlsFromState(){
-    document.getElementById('bars').value = String(doc.bars);
-    setZoom(doc.cellW);
-  }
 
   // ============================================================
   // Tool switching
@@ -654,72 +705,95 @@
   function copySelection(){
     clipboard = clone(doc.notes.filter(n=>n.selected));
   }
-  // Paste always lands the copied block immediately to the right of itself
-  // (like duplicate), rather than at the transport's playhead position.
-  // Anchoring to the playhead meant pasting before ever pressing Play
-  // landed the copy exactly on top of the originals and silently deleted
-  // them (clearOverlap with no excluded id).
+  // Lands a block immediately to its own right, growing the grid if needed.
+  // Returns the new notes, or null when there is no room: squeezing them in
+  // would overwrite the originals.
+  function placeAfter(block){
+    const minCol = Math.min(...block.map(n=>n.col));
+    const maxEnd = Math.max(...block.map(n=>n.col+n.len));
+    const shift = maxEnd-minCol;
+    const bars = BAR_CHOICES.find(b=>b>=doc.bars && b*STEPS_PER_BAR>=maxEnd+shift);
+    if(!bars){ setStatus('No room: the grid is at its 16-bar maximum.'); return null; }
+    let placed;
+    commit(()=>{
+      if(bars!==doc.bars) setBars(bars);
+      deselectAll();
+      placed = block.map(n=>({...n, id:doc.nextId++, col:n.col+shift, selected:true}));
+      placed.forEach(n=>clearOverlap(n.row, n.col, n.len, null));
+      doc.notes.push(...placed);
+    });
+    return placed;
+  }
   function pasteClipboard(){
     if(!clipboard.length) return;
-    commit(()=>{
-      const minCol = Math.min(...clipboard.map(n=>n.col));
-      const maxEnd = Math.max(...clipboard.map(n=>n.col+n.len));
-      const shift = maxEnd-minCol;
-      deselectAll();
-      clipboard.forEach(c=>{
-        const col = Math.min(doc.cols-c.len, Math.max(0, c.col+shift));
-        clearOverlap(c.row, col, c.len, null);
-        doc.notes.push({...c, id:doc.nextId++, col, selected:true});
-      });
-    });
+    const placed = placeAfter(clipboard);
+    if(placed) clipboard = clone(placed); // pasting again continues to the right
   }
   function duplicateSelection(){
     const sel = doc.notes.filter(n=>n.selected);
+    if(sel.length) placeAfter(sel);
+  }
+  function nudgeSelection(dRow, dCol){
+    const sel = doc.notes.filter(n=>n.selected);
     if(!sel.length) return;
+    if(sel.some(n=>n.row+dRow<0 || n.row+dRow>=ROWS || n.col+dCol<0 || n.col+n.len+dCol>doc.cols)) return;
     commit(()=>{
-      const maxEnd = Math.max(...sel.map(n=>n.col+n.len));
-      const minCol = Math.min(...sel.map(n=>n.col));
-      const shift = maxEnd-minCol;
-      deselectAll();
-      sel.forEach(n=>{
-        const nc = Math.min(doc.cols-n.len, n.col+shift);
-        clearOverlap(n.row,nc,n.len,null);
-        doc.notes.push({...n, id:doc.nextId++, col:nc, selected:true});
-      });
+      sel.forEach(n=>{ n.row += dRow; n.col += dCol; });
+      doc.notes = doc.notes.filter(n=>n.selected || !sel.some(s=>s.row===n.row && overlaps(s,n)));
     });
+    if(dRow) audition([...new Set(sel.map(n=>n.row))]);
   }
 
   // ============================================================
   // Keyboard shortcuts
   // ============================================================
+  // After a mouse/touch click on a control, hand the keyboard back to the
+  // grid. Keyboard users keep their focus.
+  const controlsEl = document.getElementById('controls');
+  let controlByPointer = false;
+  controlsEl.addEventListener('pointerdown', ()=>{ controlByPointer = true; });
+  controlsEl.addEventListener('keydown', ()=>{ controlByPointer = false; });
+  controlsEl.addEventListener('change', e=>{ if(controlByPointer) e.target.blur(); });
+  controlsEl.addEventListener('click', e=>{
+    if(controlByPointer && e.target.tagName==='BUTTON') e.target.blur();
+  });
+
+  const TOOL_KEYS = {b:'draw', s:'select', c:'chord', m:'mute', e:'erase'};
+  const ARROWS = {ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1]};
+
   window.addEventListener('keydown', e=>{
-    const tagIsInput = ['INPUT','SELECT'].includes(document.activeElement.tagName);
-    if(e.code==='Space' && !tagIsInput){
+    const tag = document.activeElement.tagName;
+    if(tag==='INPUT' || tag==='SELECT') return;
+    if(e.code==='Space'){
+      if(tag==='BUTTON') return; // Space activates a focused button
       e.preventDefault();
       playback.playing ? doStop() : doPlay();
       return;
     }
-    if(tagIsInput) return;
-
     if(e.key==='Delete' || e.key==='Backspace'){
       if(doc.notes.some(n=>n.selected)){
         commit(()=>{ doc.notes = doc.notes.filter(n=>!n.selected); });
       }
       return;
     }
+    const k = e.key.toLowerCase();
     if(!e.ctrlKey && !e.metaKey){
-      if(e.key==='b'||e.key==='B') setTool('draw');
-      else if(e.key==='s'||e.key==='S') setTool('select');
-      else if(e.key==='c'||e.key==='C') setTool('chord');
-      else if(e.key==='m'||e.key==='M') setTool('mute');
+      if(e.altKey) return;
+      if(ARROWS[e.key] && doc.notes.some(n=>n.selected)){
+        e.preventDefault();
+        const [dr,dc] = ARROWS[e.key];
+        nudgeSelection(dr*(e.shiftKey?12:1), dc*(snapStepsVal()||1));
+      }
+      else if(e.key==='Escape'){ deselectAll(); renderAll(); }
+      else if(TOOL_KEYS[k]) setTool(TOOL_KEYS[k]);
       return;
     }
-    if(e.key==='z'){ e.preventDefault(); undo(); }
-    else if(e.key==='y'){ e.preventDefault(); redo(); }
-    else if(e.key==='q'){ e.preventDefault(); quantizeSelection(); }
-    else if(e.key==='c'){ copySelection(); }
-    else if(e.key==='v'){ pasteClipboard(); }
-    else if(e.key==='d'){ e.preventDefault(); duplicateSelection(); }
+    const action = {
+      z: e.shiftKey ? redo : undo, y: redo, q: quantizeSelection,
+      c: copySelection, v: pasteClipboard, d: duplicateSelection,
+      a: ()=>{ doc.notes.forEach(n=>n.selected=true); renderAll(); },
+    }[k];
+    if(action && (k==='z' || !e.shiftKey)){ e.preventDefault(); action(); }
   });
 
   // ============================================================
@@ -731,61 +805,108 @@
   // PolySynth throws "Voice must extend Monophonic class" as soon as
   // anything tries to play. Fake polyphony instead with a small round-robin
   // pool of plain PluckSynth instances, exposing the same
-  // triggerAttackRelease/dispose interface the rest of the app expects.
+  // triggerAttackRelease interface the rest of the app expects.
   function buildPluckPool(size){
-    const voices = Array.from({length:size}, ()=> new Tone.PluckSynth().toDestination());
+    const voices = Array.from({length:size}, ()=> new Tone.PluckSynth().connect(master));
     let next = 0;
     return {
       triggerAttackRelease(note, duration, time, velocity){
         voices[next].triggerAttackRelease(note, duration, time, velocity);
         next = (next+1)%voices.length;
       },
-      dispose(){ voices.forEach(v=>v.dispose()); }
     };
   }
 
-  function buildInstrument(kind){
-    if(kind==='piano'){
-      return new Tone.Sampler({urls:{C4:'C4.mp3'}, baseUrl:'https://tonejs.github.io/audio/salamander/'}).toDestination();
+  // Salamander Grand Piano, sampled every minor third across our range, so no
+  // note is pitch-shifted by more than a semitone.
+  const PIANO_SAMPLES = ['C3','D#3','F#3','A3','C4','D#4','F#4','A4','C5','D#5','F#5','A5','C6'];
+  const master = new Tone.Limiter(-2).toDestination(); // chords would clip otherwise
+
+  const instruments = {}; // kind -> Promise of a ready-to-play instrument
+  function getInstrument(kind){
+    if(!instruments[kind]){
+      instruments[kind] = buildInstrument(kind);
+      instruments[kind].catch(()=>{ delete instruments[kind]; }); // allow a retry
     }
-    if(kind==='pluck'){
-      return buildPluckPool(8);
+    return instruments[kind];
+  }
+  async function buildInstrument(kind){
+    if(kind==='pluck') return buildPluckPool(16);
+    if(kind==='synth'){
+      const synth = new Tone.PolySynth().connect(master);
+      synth.volume.value = -10;
+      return synth;
     }
-    return new Tone.PolySynth().toDestination();
+    const LOADING = 'Loading piano…';
+    setStatus(LOADING);
+    return new Promise((resolve,reject)=>{
+      const sampler = new Tone.Sampler({
+        urls: Object.fromEntries(PIANO_SAMPLES.map(n=>[n, n.replace('#','s')+'.mp3'])),
+        baseUrl: 'https://tonejs.github.io/audio/salamander/',
+        release: 0.8,
+        onload: ()=>{
+          if(statusEl.textContent===LOADING) setStatus('');
+          resolve(sampler);
+        },
+        onerror: reject,
+      }).connect(master);
+    });
+  }
+  // The selected instrument, or the synth if the piano samples can't be fetched.
+  async function currentInstrument(){
+    try{ return await getInstrument(instrumentEl.value); }
+    catch(err){
+      setStatus('Could not load the piano samples, using the synth instead.');
+      return getInstrument('synth');
+    }
+  }
+  instrumentEl.addEventListener('change', async ()=>{
+    scheduleAutosave();
+    const run = playback.run;
+    const inst = await currentInstrument();
+    if(playback.playing && run===playback.run) playback.instrument = inst;
+  });
+
+  // Short preview of some rows; silent during playback so it doesn't muddy the mix.
+  async function audition(rows){
+    if(playback.playing) return;
+    await Tone.start();
+    const inst = await currentInstrument();
+    if(playback.playing) return;
+    rows.forEach(r=>inst.triggerAttackRelease(notes[r], 0.3, Tone.now(), 0.8));
   }
 
   // ============================================================
   // Playback
   // ============================================================
   async function doPlay(){
-    await Tone.start();
+    doStop();
+    const run = ++playback.run;
     playback.playing = true;
-    Tone.Transport.bpm.value = parseInt(document.getElementById('bpm').value,10);
-    playback.step = 0;
-    if(playback.scheduledEvent!=null) Tone.Transport.clear(playback.scheduledEvent);
+    playback.step = playback.startStep;
+    await Tone.start();
+    const inst = await currentInstrument();
+    if(run!==playback.run) return; // stopped or restarted while loading
+    playback.instrument = inst;
+    Tone.Transport.bpm.value = getBpm();
 
-    // Dispose the previous instrument before replacing it, otherwise every
-    // Play press leaks the old synth's audio nodes.
-    if(playback.synth) playback.synth.dispose();
-    playback.synth = buildInstrument(document.getElementById('instrument').value);
-
-    const loop = document.getElementById('loop').checked;
-    const stepSeconds = Tone.Time(STEP).toSeconds();
-
-    playback.scheduledEvent = Tone.Transport.scheduleRepeat((time)=>{
-      clearPlayheadVisual();
-      setPlayheadVisual(playback.step);
-
+    playback.scheduledEvent = Tone.Transport.scheduleRepeat(time=>{
+      if(playback.step>=doc.cols){
+        if(document.getElementById('loop').checked) playback.step = 0;
+        else {
+          Tone.Draw.schedule(()=>{ if(run===playback.run) doStop(); }, time);
+          return;
+        }
+      }
+      const step = playback.step++;
+      const stepSeconds = Tone.Time(STEP).toSeconds(); // read live so tempo changes apply
       doc.notes.forEach(n=>{
-        if(n.col===playback.step && !n.muted){
-          playback.synth.triggerAttackRelease(notes[n.row], n.len*stepSeconds, time, n.vel/127);
+        if(n.col===step && !n.muted){
+          playback.instrument.triggerAttackRelease(notes[n.row], n.len*stepSeconds, time, n.vel/127);
         }
       });
-      playback.step = playback.step+1;
-      if(playback.step>=doc.cols){
-        if(loop) playback.step = 0;
-        else { Tone.Transport.stop(); Tone.Transport.cancel(); playback.playing=false; }
-      }
+      // Tone schedules audio slightly ahead; Draw lines the visuals up with it.
+      Tone.Draw.schedule(()=>{ if(run===playback.run) showStep(step); }, time);
     }, STEP);
 
     Tone.Transport.start();
@@ -793,52 +914,104 @@
 
   function doStop(){
     playback.playing = false;
+    playback.run++;
     Tone.Transport.stop();
     Tone.Transport.cancel();
+    if(playback.instrument && playback.instrument.releaseAll) playback.instrument.releaseAll();
     clearPlayheadVisual();
-    const pl = document.getElementById('ruler-playline');
-    if(pl) pl.style.left='0px';
+    placePlayhead(playback.startStep);
   }
 
-  function setPlayheadVisual(s){
-    const pl = document.getElementById('ruler-playline');
-    if(pl) pl.style.left = (s*doc.cellW)+'px';
-    document.querySelectorAll('.note[data-id]').forEach(el=>{
-      const n = doc.notes.find(x=>x.id==el.dataset.id);
-      if(n && s>=n.col && s<n.col+n.len) el.classList.add('playing');
+  function placePlayhead(step){
+    const x = (step*doc.cellW)+'px';
+    playheadEl.style.left = x;
+    document.getElementById('ruler-playline').style.left = x;
+  }
+  function showStep(step){
+    clearPlayheadVisual();
+    placePlayhead(step);
+    doc.notes.forEach(n=>{
+      if(n.muted || step<n.col || step>=n.col+n.len) return;
+      noteEls.get(n.id).classList.add('playing');
+      pianoEl.children[n.row].classList.add('playing');
     });
+    // Page the view along once the playhead leaves it.
+    const x = step*doc.cellW, left = mainContainerEl.scrollLeft;
+    if(x<left || x>=left+gridViewportWidth()) mainContainerEl.scrollLeft = x;
   }
   function clearPlayheadVisual(){
-    document.querySelectorAll('.note.playing').forEach(el=>el.classList.remove('playing'));
+    document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'));
   }
+
+  // Click the ruler to choose where playback starts.
+  rulerEl.addEventListener('click', e=>{
+    const x = e.clientX-rulerEl.getBoundingClientRect().left;
+    playback.startStep = snapColDown(clampCol(Math.floor(x/doc.cellW)), e.altKey);
+    if(playback.playing) playback.step = playback.startStep;
+    else placePlayhead(playback.startStep);
+  });
 
   document.getElementById('play').addEventListener('click', doPlay);
   document.getElementById('stop').addEventListener('click', doStop);
-  document.getElementById('bpm').addEventListener('change', e=>{
-    Tone.Transport.bpm.value = parseInt(e.target.value,10);
+  bpmEl.addEventListener('change', ()=>{
+    bpmEl.value = getBpm();
+    Tone.Transport.bpm.value = getBpm();
+    scheduleAutosave();
   });
 
   // ============================================================
   // Save / load
   // ============================================================
+  function serialize(){
+    return JSON.stringify({
+      bars:doc.bars, notes:doc.notes, bpm:getBpm(), instrument:instrumentEl.value,
+      root:document.getElementById('root').value, scale:document.getElementById('scale').value,
+    });
+  }
+  function applySaved(raw){
+    const data = JSON.parse(raw);
+    const bars = BAR_CHOICES.includes(data.bars) ? data.bars : doc.bars;
+    const cols = bars*STEPS_PER_BAR;
+    const whole = (v,lo,hi)=>Number.isInteger(v) && v>=lo && v<=hi;
+    const saved = (data.notes || data) // tolerate old save format
+      .filter(n=>whole(n.row,0,ROWS-1) && whole(n.col,0,cols-1) && whole(n.len,1,cols) && whole(n.vel,1,127));
+    doc.notes = saved.map((n,i)=>({id:i+1, row:n.row, col:n.col, len:n.len, vel:n.vel, muted:!!n.muted, selected:false}));
+    doc.nextId = saved.length+1;
+    if(data.bpm) bpmEl.value = data.bpm;
+    [['instrument',data.instrument],['root',data.root],['scale',data.scale]].forEach(([id,v])=>{
+      const el = document.getElementById(id);
+      if([...el.options].some(o=>o.value===v)) el.value = v;
+    });
+    bpmEl.value = getBpm();
+    Tone.Transport.bpm.value = getBpm();
+    setBars(bars);
+  }
+
+  // The working pattern survives a reload. Kept apart from the Save slot so
+  // experimenting never overwrites a deliberate save.
+  let autosaveTimer = null, autosaveReady = false;
+  function scheduleAutosave(){
+    if(!autosaveReady) return;
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(autosaveNow, 400);
+  }
+  function autosaveNow(){
+    try{ localStorage.setItem(AUTOSAVE_KEY, serialize()); } catch(err){ /* storage blocked or full */ }
+  }
+  window.addEventListener('pagehide', ()=>{ if(autosaveReady) autosaveNow(); });
+
   document.getElementById('save').addEventListener('click', ()=>{
-    localStorage.setItem('pianoRollV2', JSON.stringify({bars:doc.bars, notes:doc.notes}));
-    alert('Pattern saved!');
+    try{ localStorage.setItem(SAVE_KEY, serialize()); setStatus('Pattern saved in this browser.'); }
+    catch(err){ setStatus('Could not save: browser storage is unavailable.'); }
   });
   document.getElementById('load').addEventListener('click', ()=>{
-    const raw = localStorage.getItem('pianoRollV2');
-    if(!raw){ alert('No saved pattern found.'); return; }
-    pushHistory();
-    const data = JSON.parse(raw);
-    if(data.bars){
-      doc.bars = data.bars;
-      doc.cols = doc.bars*STEPS_PER_BAR;
-    }
-    doc.notes = data.notes || data; // tolerate old save format
-    doc.nextId = doc.notes.length ? Math.max(...doc.notes.map(n=>n.id))+1 : 1;
-    buildKeysAndGrid();
-    syncControlsFromState();
-    alert('Pattern loaded!');
+    try{
+      const raw = localStorage.getItem(SAVE_KEY);
+      if(!raw){ setStatus('No saved pattern found.'); return; }
+      pushHistory();
+      applySaved(raw);
+      setStatus('Pattern loaded.');
+    } catch(err){ setStatus('Could not load the saved pattern.'); }
   });
 
   // ============================================================
@@ -881,9 +1054,9 @@
 
   document.getElementById('export').addEventListener('click', ()=>{
     const active = doc.notes.filter(n=>!n.muted);
-    if(!active.length){ alert('Nothing to export.'); return; }
+    if(!active.length){ setStatus('Nothing to export.'); return; }
 
-    const bpm = parseInt(document.getElementById('bpm').value,10) || 120;
+    const bpm = getBpm();
     const program = GM_PROGRAM[document.getElementById('instrument').value] ?? 0;
 
     const tracks = assignVoices(active).map((events, i)=>{
@@ -914,6 +1087,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = 'pattern.mid'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
   });
 
   // ============================================================
@@ -947,18 +1121,17 @@
       });
     });
     if(!imported.length){
-      alert('No compatible notes found in that MIDI file (only pitches C3-B5 are supported).');
+      setStatus('No compatible notes found in that MIDI file (only pitches C3-B5 are supported).');
       return;
     }
 
     // Grow the grid to fit, capped at the largest bar count the UI offers.
     const maxEndCol = Math.max(...imported.map(n=>n.col+n.len));
-    const bars = [2,4,8,16].find(b => b*STEPS_PER_BAR>=maxEndCol) || 16;
+    const bars = BAR_CHOICES.find(b => b*STEPS_PER_BAR>=maxEndCol) || 16;
 
     pushHistory();
-    doc.bars = bars;
-    doc.cols = bars*STEPS_PER_BAR;
     doc.notes = [];
+    setBars(bars);
     let droppedBeyondGrid = 0;
     imported
       .sort((a,b)=>a.col-b.col)
@@ -970,15 +1143,17 @@
       });
 
     const tempo = midi.header.tempos[0];
-    if(tempo) document.getElementById('bpm').value = Math.round(tempo.bpm);
-
-    buildKeysAndGrid();
-    syncControlsFromState();
+    if(tempo){
+      bpmEl.value = Math.round(tempo.bpm);
+      bpmEl.value = getBpm();
+      Tone.Transport.bpm.value = getBpm();
+    }
+    renderAll();
 
     let msg = `Imported ${doc.notes.length} note${doc.notes.length===1?'':'s'}.`;
     if(skippedOutOfRange) msg += ` ${skippedOutOfRange} note(s) outside the C3-B5 range were skipped.`;
     if(droppedBeyondGrid) msg += ` ${droppedBeyondGrid} note(s) beyond the ${bars}-bar grid were dropped.`;
-    alert(msg);
+    setStatus(msg);
   }
 
   document.getElementById('importMidi').addEventListener('click', ()=>{
@@ -989,12 +1164,21 @@
     e.target.value = ''; // allow re-importing the same file again later
     if(!file) return;
     try{ await importMidiFile(file); }
-    catch(err){ alert('Could not read that MIDI file: '+err.message); }
+    catch(err){ setStatus('Could not read that MIDI file: '+err.message); }
   });
 
   // ============================================================
   // Init
   // ============================================================
-  buildKeysAndGrid();
-  syncControlsFromState();
+  // Browsers can restore stale control values on reload, so push ours out.
+  zoomInput.value = doc.cellW;
+  zoomValEl.textContent = doc.cellW+'px';
+  setBars(doc.bars);
+  try{
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if(raw) applySaved(raw);
+  } catch(err){ /* storage blocked or corrupt: start empty */ }
+  autosaveReady = true;
+  // Fetch samples on first interaction, not on page load: this page is embedded in a post.
+  window.addEventListener('pointerdown', currentInstrument, {once:true});
 })();
