@@ -1,8 +1,8 @@
 ---
 author: d093w1z
 title: 'Piano Roll v2: Rebuilding My Browser Piano DAW'
-date: 2026-12-18T00:00:00.000Z
-publishDate: 2026-12-18T00:00:00.000Z
+date: 2026-08-02T00:00:00.000Z
+publishDate: 2026-08-02T00:00:00.000Z
 description: >-
   My browser piano DAW, rebuilt: real note lengths, velocity, chords, scales,
   undo, and MIDI import and export that keep the timing right.
