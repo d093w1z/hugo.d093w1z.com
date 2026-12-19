@@ -10,7 +10,8 @@ tags:
   - daw
   - audio
   - music
-categories: []
+categories:
+  - Projects
 slug: interactive-piano-daw
 draft: false
 toc: true
