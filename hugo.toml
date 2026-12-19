@@ -1,7 +1,7 @@
 baseURL = "https://d093w1z.com/"
 title = "d093w1z"
 theme = "hugo-coder"
-languageCode = "en"
+locale = "en"
 defaultContentLanguage = "en"
 enableEmoji = true
 enableGitInfo = true
@@ -183,7 +183,7 @@ rel = "alternate"
 type = "application/rss+xml"
 
 [languages.en]
-languageName = ":us:"
+label = ":us:"
 
 [[languages.en.menu.main]]
 name = "About"
@@ -211,12 +211,12 @@ weight = 5
 url = "contact/"
 
 # [languages.hi]
-# languageName = ":india:"
+# label = ":india:"
 # title = "मुकेश तांदळे"
 
 
 # [languages.pt-br]
-# languageName = ":brazil:"
+# label = ":brazil:"
 # title = "João Ninguém"
 # 
 # [languages.pt-br.params]
