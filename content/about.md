@@ -1,44 +1,38 @@
 ---
 title: About
-description: About me, Mukesh Tandale
+description: Mukesh Tandale is a software engineer in Pune who works on SolidWorks Composer at Dassault Systèmes, and builds small tools for music practice, personal finance and a self-hosted homelab.
 date: 2019-02-28
-aliases: [about, about-us, about-d093w1z, d093w1z]
+aliases: [about-us, about-d093w1z, d093w1z]
 author: d093w1z
 ---
 
-Hi, I'm Mukesh Tandale, known online as [**d093w1z**](/posts/2024-07-28-d093w1z/) — a curious engineer with a hacker mindset, always exploring the edges where hardware, software, and human experience intersect.
+I'm Mukesh Tandale, a software engineer in Pune. Online I'm [d093w1z](/posts/2024-07-28-d093w1z/), pronounced "dopewiz".
 
-I'm a software developer with a strong foundation in C++, Linux systems, and modern web technologies like the MERN stack. Whether it's writing low-level code, building responsive web apps, or crafting CLI tools that actually make life easier, I thrive on building things that are fast, clean, and purposeful.
+I like finding out how things work, and I usually do it by building something. Most of what's on this site started as a problem in my own day that I wanted gone.
 
-Currently, I’m working at Dassault Systèmes, where I build robust solutions that power next-gen digital tools. I love constantly leveling up through side projects, open-source contributions, and deep technical reading.
+## Work
+I work at Dassault Systèmes on SolidWorks Composer, a desktop application for turning 3D CAD data into technical documentation. Day to day that means C++ in a large, long-lived Windows codebase: debugging, performance work and features.
 
-**📍 Based in India | 🎓 B.E. in Computer Engineering**
+I studied computer engineering (B.E.) and have also built web applications on the MERN stack.
 
-Outside work, I’m working on:
+## What I build
 
-    A home-lab setup to help my day to day technology interactions.
+- **[F0Craft](/projects/f0craft/).** I couldn't tell whether I was bending harmonica notes properly, so I wrote an app that listens while I play and shows the pitch I'm hitting against the one I'm aiming for.
+- **[A piano roll](/posts/piano-roll-v2/)** that runs in the browser, with chords, scales and MIDI import and export. I use it to practise piano.
+- **[Paisa](https://github.com/d093w1z/paisa), extended.** I use this open-source finance tracker, and my fork adds PDF statement uploads, quick transaction editing and payments. An n8n workflow feeds transactions in, so i only have to review the transactions.
+- **A homelab** on a ThinkCentre Tiny running Proxmox. It hosts Jellyfin, Calibre-Web, Vaultwarden, n8n, Paisa and many more...
+- **This site.** I write in Obsidian, and an n8n workflow publishes the posts. The [books page](/books/) is built from my Kobo's reading statistics.
 
-    A clean and minimalist blog (this site!) to share what I learn along the way
+## Quirks
 
-💡 **Interests**
+- I'd rather spend a weekend automating a five-minute task than do it twice.
+- When I want to learn an instrument, I write software for it first.
+- I [undervolt my laptop and set its power limits](/posts/tuning-my-msi-katana-gf76-from-thermal-bottlenecks-to-stable-performance/) by hand, and I run bspwm on [EndeavourOS](/posts/migrating-from-kali-linux-to-endeavouros/). Kali was my daily driver for longer than it should have been.
+- I read in two-minute bursts, and too much of it after midnight.
+- My playlists run from Fred again.. and Seedhe Maut to Nusrat Fateh Ali Khan.
 
-    Systems programming, embedded computing, and performance tuning
+Away from the keyboard I follow defence and aerospace engineering, especially India's R&D work, and how software is changing cars.
 
-    Personal knowledge management (Obsidian, Syncthing, Markdown workflows)
+## Contact
 
-    Open-source culture, digital minimalism, and ethical tech
-
-    Defense and aerospace tech, tactical analysis, and Indian R&D ecosystem
-
-🛠️ **Tech I'm Comfortable With**
-
-    Languages: C++, JavaScript, Python, Bash
-
-    Stacks: MERN, Docker, Hugo + GitHub Pages, Express, Shopify
-
-    Tools: Linux , Proxmox, Cloudflare, Anki, Syncthing, Jellyfin
-
-📫 **Let’s Connect**
-
-If you'd like to collaborate, have an opportunity that fits, or just want to nerd out about systems and strategy — I’d love to hear from you.
-👉 [Reach out to me](mailto:contact@d093w1z.com) or [request my resume](/resume).
+Email [contact@d093w1z.com](mailto:contact@d093w1z.com). I'm also on [GitHub](https://github.com/d093w1z) and [LinkedIn](https://www.linkedin.com/in/mukesh-tandale/), and my [résumé](/resume/) has the full history.
