@@ -19,7 +19,7 @@ I studied computer engineering (B.E.) and have also built web applications on th
 
 - **[F0Craft](/projects/f0craft/).** I couldn't tell whether I was bending harmonica notes properly, so I wrote an app that listens while I play and shows the pitch I'm hitting against the one I'm aiming for.
 - **[A piano roll](/posts/piano-roll-v2/)** that runs in the browser, with chords, scales and MIDI import and export. I use it to practise piano.
-- **[Paisa](https://github.com/d093w1z/paisa), extended.** I use this open-source finance tracker, and my fork adds PDF statement uploads, quick transaction editing and payments. An n8n workflow feeds transactions in, so i only have to review the transactions.
+- **[Paisa](https://github.com/d093w1z/paisa), extended.** I use this open-source finance tracker, and my fork adds PDF statement uploads, quick transaction editing and payments. An n8n workflow feeds transactions in, so I only have to review the transactions.
 - **A homelab** on a ThinkCentre Tiny running Proxmox. It hosts Jellyfin, Calibre-Web, Vaultwarden, n8n, Paisa and many more...
 - **This site.** I write in Obsidian, and an n8n workflow publishes the posts. The [books page](/books/) is built from my Kobo's reading statistics.
 
