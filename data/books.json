@@ -1,0 +1,122 @@
+{
+  "_about": [
+    "Curation for the /books/ page. Keys are titles exactly as KOReader stores them.",
+    "title: name to show; entries with the same title are merged into one book.",
+    "author: author to show. status: finished | stopped | reading (otherwise worked out from the data).",
+    "hide: true leaves it out of data/reading.json entirely, so it never reaches the public repo.",
+    "Books whose author is empty, N/A or Unknown are left out unless listed here.",
+    "isbn or cover (an image URL) pick the cover when the automatic Open Library lookup gets it wrong.",
+    "scripts/reading.jq applies this file when the export runs; layouts/_partials/books/model.html applies it again on the page."
+  ],
+  "Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems": {
+    "title": "Designing Data-Intensive Applications"
+  },
+  "Lords of the Deccan: Southern India From the Chalukyas to the Cholas": {
+    "title": "Lords of the Deccan"
+  },
+  "Six-Minute X-Ray: Rapid Behavior Profiling": {
+    "title": "Six-Minute X-Ray"
+  },
+  "A Backpack, a Bear, and Eight Crates of Vodka: A Memoir": {
+    "title": "A Backpack, a Bear, and Eight Crates of Vodka"
+  },
+  "The Dispensable Nation: American Foreign Policy in Retreat": {
+    "title": "The Dispensable Nation"
+  },
+  "How to Take Smart Notes. One Simple Technique to Boost Writing, Learning and Thinking": {
+    "title": "How to Take Smart Notes"
+  },
+  "The ARTHASHASTRA": {
+    "title": "The Arthashastra"
+  },
+  "The prince": {
+    "title": "The Prince",
+    "author": "Niccolò Machiavelli"
+  },
+  "Shivaji His Life & Times By Gajanan Bhaskar Mehendale": {
+    "title": "Shivaji: His Life and Times"
+  },
+  "ARN30964-FM 7-22-001-WEB-4": {
+    "title": "FM 7-22: Holistic Health and Fitness",
+    "author": "US Army"
+  },
+  "Headquarters Department of the Army - FM 7-22 Army Physical Readiness Training": {
+    "title": "FM 7-22: Army Physical Readiness Training",
+    "author": "US Army"
+  },
+  "Army Doctrine Publication ADP 6-22 Army Leadership and the Profession Change 1 November 2019": {
+    "title": "ADP 6-22: Army Leadership and the Profession",
+    "author": "US Army"
+  },
+  "Map Reading and Land Navigation": {
+    "title": "FM 3-25.26: Map Reading and Land Navigation",
+    "author": "US Army"
+  },
+  "ProgrammingMFC2ed.epub": {
+    "title": "Programming Windows with MFC",
+    "author": "Jeff Prosise"
+  },
+  "Programming Windows with MFC, Second Edition": {
+    "title": "Programming Windows with MFC",
+    "author": "Jeff Prosise"
+  },
+  "Danny Korem - The Art of Profiling": {
+    "title": "The Art of Profiling",
+    "author": "Danny Korem"
+  },
+  "The art of profiling : reading people right the first time ": {
+    "title": "The Art of Profiling",
+    "author": "Danny Korem"
+  },
+  "D:\\wwwroot\\cleverpdf-web\\15913058\\The art of profiling _ reading - Korem, Danny.epub": {
+    "title": "The Art of Profiling",
+    "author": "Danny Korem"
+  },
+  "The Art of Profiling": {
+    "author": "Danny Korem"
+  },
+  "A discourse on method": {
+    "title": "A Discourse on Method",
+    "author": "René Descartes"
+  },
+  "A Discourse on Method; Meditations on the First Philosophy; Principles of Philosophy": {
+    "title": "A Discourse on Method",
+    "author": "René Descartes"
+  },
+  "Keith C. Brown - Investment Analysis and Portfolio Management": {
+    "title": "Investment Analysis and Portfolio Management",
+    "author": "Frank K. Reilly, Keith C. Brown"
+  },
+  "Unknown - My Indian mutiny diary": {
+    "title": "My Indian Mutiny Diary",
+    "author": "Sir William Howard Russell"
+  },
+  "shivajihistimes00sarkrich.kepub": {
+    "title": "Shivaji and His Times",
+    "author": "Jadunath Sarkar"
+  },
+  "Oh Shit, Git!?!": {
+    "author": "Julia Evans, Katie Sylor-Miller"
+  },
+  "Subtle Art of Not Giving a Fuck, The - Mark Manson (1108)": {
+    "title": "The Subtle Art of Not Giving a F*ck",
+    "author": "Mark Manson"
+  },
+  "Thinking, Fast and Slow - Daniel Kahneman (2090)": {
+    "title": "Thinking, Fast and Slow",
+    "author": "Daniel Kahneman"
+  },
+  "Mālik Rām - Mirza Ghalib": {
+    "title": "Mirza Ghalib",
+    "author": "Mālik Rām"
+  },
+  "Microsoft Word - FYBA_ID-FINAL.doc": {
+    "hide": true
+  },
+  "My tech news [Wed, 29 Jan 2025]": {
+    "hide": true
+  },
+  "The Times of India [Fri, 17 Jan 2025]": {
+    "hide": true
+  }
+}

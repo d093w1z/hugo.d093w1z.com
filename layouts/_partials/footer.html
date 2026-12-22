@@ -1,0 +1,9 @@
+<footer class="site-footer">
+  <p>
+    © {{ with site.Params.since }}{{ if lt . now.Year }}{{ . }}–{{ end }}{{ end }}{{ now.Year }} {{ site.Params.author }}
+  </p>
+  <p class="footer-links">
+    {{ range site.Params.links }}<a href="{{ .url }}"{{ with .rel }} rel="{{ . }}"{{ end }}>{{ .name }}</a>{{ end }}
+    {{ with .GitInfo }}{{ with site.Params.commit }}<a href="{{ . }}/{{ $.GitInfo.Hash }}" title="Source of this page">{{ $.GitInfo.AbbreviatedHash }}</a>{{ end }}{{ end }}
+  </p>
+</footer>

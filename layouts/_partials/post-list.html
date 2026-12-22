@@ -1,0 +1,14 @@
+{{- /* Pages grouped by year; the year hangs in the left margin on wide screens. */ -}}
+{{ range .GroupByDate "2006" }}
+<section class="year-group">
+  <h2 class="year">{{ .Key }}</h2>
+  <ul class="post-list">
+    {{ range .Pages }}
+    <li>
+      <a href="{{ .Params.externalLink | default .RelPermalink }}">{{ .Title }}</a>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan" }}</time>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}

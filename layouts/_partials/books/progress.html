@@ -1,0 +1,3 @@
+{{- /* Furthest point reached, as a bar and a percentage. */ -}}
+{{- $pct := math.Round (mul 100 .got) -}}
+<span class="progress" title="{{ .pages_read }} pages read"><span class="track"><span class="fill" style="width:{{ $pct }}%"></span></span><span class="pct">{{ $pct }}%</span></span>

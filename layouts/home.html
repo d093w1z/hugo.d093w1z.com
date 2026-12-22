@@ -1,0 +1,4 @@
+{{ define "main" }}
+<div class="intro prose">{{ .Content }}</div>
+{{ partial "post-list.html" (where site.RegularPages "Section" "posts") }}
+{{ end }}

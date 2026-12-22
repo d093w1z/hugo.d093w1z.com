@@ -1,0 +1,6 @@
+{{- /* Colour key for the shaded grids: five labels for steps l0..l4; empty labels are left out. */ -}}
+<p class="bk-key" aria-hidden="true">
+  {{- range $i, $label := . -}}
+  <span><i class="l{{ $i }}"></i>{{ with $label }} {{ . }}{{ end }}</span>
+  {{- end -}}
+</p>

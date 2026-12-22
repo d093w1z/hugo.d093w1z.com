@@ -1,0 +1,26 @@
+{{- /* Turns data-tip="Heading|line|line" on chart marks into a styled tooltip. Without JS the SVG <title> still shows. */ -}}
+<div class="tip" role="tooltip" hidden></div>
+<script>
+(function () {
+  var tip = document.querySelector('.tip');
+  // The styled tooltip replaces the native one, so drop the duplicate <title>s.
+  document.querySelectorAll('[data-tip] > title').forEach(function (t) { t.remove(); });
+  function show(el) {
+    var lines = el.dataset.tip.split('|');
+    var head = document.createElement('strong');
+    head.textContent = lines.shift();
+    tip.replaceChildren(head);
+    lines.forEach(function (l) { var p = document.createElement('span'); p.textContent = l; tip.appendChild(p); });
+    tip.hidden = false;
+    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    var y = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
+    tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+  }
+  document.addEventListener('pointerover', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tip]');
+    if (el) show(el); else tip.hidden = true;
+  });
+  addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+})();
+</script>

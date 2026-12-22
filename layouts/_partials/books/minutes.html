@@ -1,0 +1,5 @@
+{{- /* Seconds as minutes: "under a minute", "2 minutes", "2 hours 4 minutes". */ -}}
+{{- $min := math.Round (div . 60.0) -}}
+{{- if lt $min 1 -}}under a minute
+{{- else if lt $min 60 -}}{{ $min }} {{ cond (eq $min 1.0) "minute" "minutes" }}
+{{- else -}}{{ math.Floor (div $min 60) }} h {{ mod (int $min) 60 }} min{{- end -}}

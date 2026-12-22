@@ -1,0 +1,13 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+{{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+<ol class="resume">
+  {{ range hugo.Data.en.resume }}
+  <li>
+    <h2>{{ .title }}</h2>
+    <p class="meta">{{ .company }}{{ with .location }}, {{ . }}{{ end }}<br><span class="tnum">{{ .date }}</span></p>
+    {{ with .content }}<p>{{ . }}</p>{{ end }}
+  </li>
+  {{ end }}
+</ol>
+{{ end }}

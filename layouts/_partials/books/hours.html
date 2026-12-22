@@ -1,0 +1,5 @@
+{{- /* Seconds as a readable duration: "40 min", "3.5 hours", "38 hours". */ -}}
+{{- $h := div . 3600.0 -}}
+{{- if lt $h 1 -}}{{ math.Round (div . 60.0) }} min
+{{- else if lt $h 10 -}}{{ lang.FormatNumber 1 $h }} hours
+{{- else -}}{{ lang.FormatNumber 0 $h }} hours{{- end -}}

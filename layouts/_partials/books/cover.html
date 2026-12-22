@@ -1,0 +1,32 @@
+{{- /*
+A book's cover as an image resource, or false. Fetched at build time and served from this site.
+Order: "cover" URL from data/books.json, then its "isbn", then an Open Library search by title and first author.
+Call it with partialCached "books/cover.html" $book $book.title so each cover is looked up once per build.
+*/ -}}
+{{- $url := "" -}}
+{{- with .cover -}}
+  {{- $url = . -}}
+{{- else with .isbn -}}
+  {{- $url = printf "https://covers.openlibrary.org/b/isbn/%s-L.jpg?default=false" . -}}
+{{- else -}}
+  {{- $author := index (split .author ",") 0 | strings.TrimSpace -}}
+  {{- $q := printf "https://openlibrary.org/search.json?title=%s&author=%s&limit=1&fields=cover_i" (urlquery .title) (urlquery $author) -}}
+  {{- with try (resources.GetRemote $q) -}}
+    {{- with .Value -}}
+      {{- with (. | transform.Unmarshal).docs -}}
+        {{- with (index . 0).cover_i -}}
+          {{- $url = printf "https://covers.openlibrary.org/b/id/%d-L.jpg" (int .) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $img := false -}}
+{{- with $url -}}
+  {{- with try (resources.GetRemote .) -}}
+    {{- with .Value -}}
+      {{- if eq .MediaType.MainType "image" }}{{ $img = . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $img -}}

@@ -1,0 +1,9 @@
+{{- /* (dict "map" title->seconds "n" 3) -> slice of "Title, 30 min" lines, most time first, plus "and N more". */ -}}
+{{- $rows := slice -}}
+{{- range $t, $s := .map }}{{ $rows = $rows | append (dict "t" $t "s" $s) }}{{ end -}}
+{{- $out := slice -}}
+{{- range first .n (sort $rows "s" "desc") -}}
+  {{- $out = $out | append (printf "%s, %s" .t (partial "books/hours.html" .s)) -}}
+{{- end -}}
+{{- if gt (len $rows) .n }}{{ $out = $out | append (printf "and %d more" (sub (len $rows) .n)) }}{{ end -}}
+{{- return $out -}}

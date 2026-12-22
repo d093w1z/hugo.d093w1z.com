@@ -1,0 +1,288 @@
+{{ define "main" }}
+{{- /* Reading stats: data/reading.json (scripts/reading.sql + reading.jq) curated by data/books.json, rolled up in
+   books/model.html. Charts are SVG built here; hovering gives native tooltips, and the library table carries the numbers. */ -}}
+{{ with partial "books/model.html" . }}
+{{ $m := . }}
+{{ $books := .books }}
+{{ $today := .today }}
+{{ $finished := sort (where $books "status" "finished") "last" "desc" }}
+{{ $now := sort (where $books "status" "reading") "last" "desc" }}
+{{ $aside := sort (where $books "status" "aside") "secs" "desc" }}
+{{ $start := time.AsTime (index .days 0) }}
+
+<header class="bk-head">
+  <h1>{{ $.Title }}</h1>
+  <p class="lede">What I've read on my Kobo since {{ $start.Format "January 2006" }}, from the statistics KOReader keeps as I read. Mostly short sittings, now and then a long evening with one book.</p>
+</header>
+
+<dl class="bk-stats">
+  <div><dt>Time reading</dt><dd>{{ partial "books/hours.html" .totalSecs }}</dd></div>
+  <div><dt>Books</dt><dd>{{ len $books }}{{ with len $finished }} <small>{{ . }} finished</small>{{ end }}</dd></div>
+  <div><dt>Reading days</dt><dd>{{ len .days }}</dd></div>
+  <div><dt>Longest streak</dt><dd>{{ .best.n }} days <small>{{ (time.AsTime .best.from).Format "Jan 2006" }}</small></dd></div>
+  <div><dt>Typical sitting</dt><dd>{{ partial "books/minutes.html" .median }} <small>longest {{ partial "books/minutes.html" .longest }}</small></dd></div>
+</dl>
+
+{{ with $now }}
+<section class="bk-section">
+  <h2>Reading now</h2>
+  <div class="bk-now">
+    {{ range . }}
+    <article class="bk-card">
+      {{ partial "books/cover-img.html" (dict "book" . "w" 72 "h" 108) }}
+      <div>
+        <h3>{{ .title }}</h3>
+        <p class="muted">{{ .author }}</p>
+        {{ partial "books/progress.html" . }}
+        <p class="muted small">{{ partial "books/hours.html" .secs }} so far, last opened {{ (time.AsTime .last).Format "2 January" }}</p>
+      </div>
+    </article>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+{{/* ---- Calendar: one row of weeks per year, Monday first ---- */}}
+{{ $byDay := .byDay }}
+<section class="bk-section">
+  <div class="bk-section-head">
+    <h2>Every day</h2>
+    {{ partial "books/key.html" (slice "none" "under 15 min" "15–30" "30–60" "1 hour+") }}
+  </div>
+  <p class="bk-note">Each square is a day, shaded by how long I read.</p>
+  {{ $cell := 15 }}{{ $left := 30 }}
+  {{ range $y := seq $today.Year -1 $start.Year }}
+    {{ $jan1 := time.AsTime (printf "%d-01-01" $y) }}
+    {{ $offset := mod (add (int $jan1.Weekday) 6) 7 }}
+    {{ $n := cond (eq $y $today.Year) $today.YearDay (time.AsTime (printf "%d-12-31" $y)).YearDay }}
+    {{ $total := 0 }}{{ $active := 0 }}
+    <figure class="viz calendar">
+      <svg viewBox="0 0 {{ add $left (mul 54 $cell) }} {{ add (mul 7 $cell) 16 }}" role="img" aria-labelledby="cal-{{ $y }}">
+        <title id="cal-{{ $y }}">Minutes read each day in {{ $y }}</title>
+        <text class="axis" x="0" y="{{ add 16 (mul 1 $cell) 11 }}">Tue</text>
+        <text class="axis" x="0" y="{{ add 16 (mul 3 $cell) 11 }}">Thu</text>
+        <text class="axis" x="0" y="{{ add 16 (mul 5 $cell) 11 }}">Sat</text>
+        {{ range $mo := seq 1 12 }}
+          {{ $first := time.AsTime (printf "%d-%02d-01" $y $mo) }}
+          {{ if le $first.YearDay $n }}
+          <text class="axis" x="{{ add $left (mul (div (add (sub $first.YearDay 1) $offset) 7) $cell) }}" y="11">{{ $first.Format "Jan" }}</text>
+          {{ end }}
+        {{ end }}
+        {{ range $i := seq 0 (sub $n 1) }}
+          {{ $d := $jan1.AddDate 0 0 $i }}
+          {{ $s := index $byDay ($d.Format "2006-01-02") | default 0 }}
+          {{ $min := div $s 60 }}
+          {{ $total = add $total $s }}{{ if gt $s 0 }}{{ $active = add $active 1 }}{{ end }}
+          {{ $level := cond (eq $s 0) 0 (cond (lt $min 15) 1 (cond (lt $min 30) 2 (cond (lt $min 60) 3 4))) }}
+          {{ $key := $d.Format "2006-01-02" }}
+          {{ $tip := $d.Format "Monday 2 January 2006" }}
+          {{ if $s }}
+            {{ $n := int (index $m.daySit $key) }}
+            {{ $tip = printf "%s|%s over %d %s" $tip (partial "books/minutes.html" $s) $n (cond (eq $n 1) "sitting" "sittings") }}
+            {{ range partial "books/top.html" (dict "map" (index $m.dayBooks $key) "n" 3) }}{{ $tip = printf "%s|%s" $tip . }}{{ end }}
+          {{ else }}{{ $tip = print $tip "|No reading" }}{{ end }}
+          <rect class="l{{ $level }}" x="{{ add $left (mul (div (add $i $offset) 7) $cell) }}" y="{{ add 16 (mul (mod (add $i $offset) 7) $cell) }}" width="{{ sub $cell 3 }}" height="{{ sub $cell 3 }}" rx="2" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title></rect>
+        {{ end }}
+      </svg>
+      <figcaption><strong>{{ $y }}</strong> {{ partial "books/hours.html" $total }} over {{ $active }} days</figcaption>
+    </figure>
+  {{ end }}
+</section>
+
+{{/* ---- Hours per month ---- */}}
+{{ $months := slice }}
+{{ $mo := time.AsTime (printf "%s-01" ($start.Format "2006-01")) }}
+{{ $max := 3600 }}
+{{ range seq 0 240 }}
+  {{ if le $mo.Unix $today.Unix }}
+    {{ $k := $mo.Format "2006-01" }}{{ $v := index $m.byMonth $k | default 0 }}
+    {{ $months = $months | append (dict "k" $k "label" ($mo.Format "Jan 2006") "short" ($mo.Format "Jan") "year" $mo.Year "secs" $v) }}
+    {{ $max = math.Max $max $v }}
+    {{ $mo = $mo.AddDate 0 1 0 }}
+  {{ end }}
+{{ end }}
+{{ $topH := math.Max 1 (math.Ceil (div $max 3600.0)) }}
+{{ $w := 900 }}{{ $h := 150 }}{{ $pl := 30 }}{{ $pb := 20 }}
+{{ $bw := div (sub $w $pl) (float (len $months)) }}
+<section class="bk-section">
+  <h2>Hours each month</h2>
+  <figure class="viz scroll">
+    <svg viewBox="0 0 {{ $w }} {{ add $h $pb }}" role="img" aria-labelledby="months-title">
+      <title id="months-title">Hours read each month</title>
+      {{ $step := cond (gt $topH 10) 5 (cond (gt $topH 4) 2 1) }}
+      {{ range $g := seq 0 $step (int $topH) }}
+        {{ $gy := sub $h (mul (div $g $topH) (sub $h 8)) }}
+        <line class="grid" x1="{{ $pl }}" x2="{{ $w }}" y1="{{ $gy }}" y2="{{ $gy }}"/>
+        <text class="axis" x="{{ sub $pl 6 }}" y="{{ add $gy 4 }}" text-anchor="end">{{ $g }}h</text>
+      {{ end }}
+      {{ range $i, $x := $months }}
+        {{ $bh := mul (div $x.secs (mul $topH 3600.0)) (sub $h 8) }}
+        {{ $bx := add $pl (mul $i $bw) }}
+        {{ $tip := (time.AsTime (print $x.k "-01")).Format "January 2006" }}
+        {{ if $x.secs }}
+          {{ $tip = printf "%s|%s over %d reading days, %d sittings" $tip (partial "books/hours.html" $x.secs) (int (index $m.monthDays $x.k)) (int (index $m.monthSit $x.k)) }}
+          {{ range partial "books/top.html" (dict "map" (index $m.monthBooks $x.k) "n" 3) }}{{ $tip = printf "%s|%s" $tip . }}{{ end }}
+        {{ else }}{{ $tip = print $tip "|No reading" }}{{ end }}
+        {{ $tip = printf "%s|Monthly average %s" $tip (partial "books/hours.html" (div $m.totalSecs (float (len $months)))) }}
+        <g class="hit" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title>
+          <rect class="hitbox" x="{{ $bx }}" y="0" width="{{ $bw }}" height="{{ $h }}"/>
+          <rect class="bar" x="{{ add $bx 2 }}" y="{{ sub $h $bh }}" width="{{ math.Max 1 (sub $bw 4) }}" height="{{ $bh }}" rx="{{ cond (gt $bh 4) 2 0 }}"/>
+        </g>
+        {{ if or (eq $i 0) (eq $x.short "Jan") }}<text class="axis axis-strong" x="{{ add $bx 2 }}" y="{{ add $h 16 }}">{{ $x.short }} {{ $x.year }}</text>
+        {{ else if eq $x.short "Jul" }}<text class="axis" x="{{ add $bx 2 }}" y="{{ add $h 16 }}">Jul</text>{{ end }}
+      {{ end }}
+      <line class="baseline" x1="{{ $pl }}" x2="{{ $w }}" y1="{{ $h }}" y2="{{ $h }}"/>
+    </svg>
+  </figure>
+  <details class="data">
+    <summary>Show as a table</summary>
+    <table>
+      <thead><tr><th scope="col">Month</th><th scope="col" class="num">Time</th></tr></thead>
+      <tbody>{{ range sort $months "k" "desc" }}<tr><td>{{ .label }}</td><td class="num">{{ partial "books/hours.html" .secs }}</td></tr>{{ end }}</tbody>
+    </table>
+  </details>
+</section>
+
+<div class="bk-pair">
+{{/* ---- Weekday by hour ---- */}}
+{{ $gmax := 1 }}{{ range $m.grid }}{{ $gmax = math.Max $gmax . }}{{ end }}
+{{ $gc := 17 }}{{ $gl := 32 }}{{ $gt := 16 }}
+<section class="bk-section">
+  <div class="bk-section-head">
+    <h2>When I read</h2>
+    {{ partial "books/key.html" (slice "less" "" "" "" "more") }}
+  </div>
+  <p class="bk-note">Time by weekday and the hour a sitting began.</p>
+  <figure class="viz week">
+    <svg viewBox="0 0 {{ add $gl (mul 24 $gc) }} {{ add $gt (mul 7 $gc) }}" role="img" aria-labelledby="week-title">
+      <title id="week-title">Reading time by weekday and hour</title>
+      {{ range $hr := seq 0 6 18 }}<text class="axis" x="{{ add $gl (mul $hr $gc) }}" y="11">{{ printf "%02d:00" $hr }}</text>{{ end }}
+      {{ range $row, $wd := slice 1 2 3 4 5 6 0 }}
+        {{ $name := index (slice "Sun" "Mon" "Tue" "Wed" "Thu" "Fri" "Sat") $wd }}
+        <text class="axis" x="0" y="{{ add $gt (mul $row $gc) 11 }}">{{ $name }}</text>
+        {{ range $hr := seq 0 23 }}
+          {{ $v := index $m.grid (printf "%d-%d" $wd $hr) | default 0 }}
+          {{ $level := cond (eq $v 0) 0 (int (math.Ceil (mul 4 (div $v (float $gmax))))) }}
+          {{ $tip := printf "%ss, %02d:00 to %02d:00" (index (slice "Sunday" "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday") $wd) $hr (mod (add $hr 1) 24) }}
+          {{ if $v }}
+            {{ $n := int (index $m.gridSit (printf "%d-%d" $wd $hr)) }}
+            {{ $tip = printf "%s|%s over %d %s|%s of all my reading time" $tip (partial "books/minutes.html" $v) $n (cond (eq $n 1) "sitting" "sittings") (cond (lt (mul 1000 $v) $m.totalSecs) "under 0.1%" (print (lang.FormatNumber 1 (mul 100 (div $v (float $m.totalSecs)))) "%")) }}
+          {{ else }}{{ $tip = print $tip "|No reading" }}{{ end }}
+          <rect class="l{{ $level }}" x="{{ add $gl (mul $hr $gc) }}" y="{{ add $gt (mul $row $gc) }}" width="{{ sub $gc 3 }}" height="{{ sub $gc 3 }}" rx="2" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title></rect>
+        {{ end }}
+      {{ end }}
+    </svg>
+  </figure>
+</section>
+
+{{/* ---- Sitting lengths ---- */}}
+{{ $bins := slice (dict "label" "Under 1 min" "lo" 0 "hi" 60) (dict "label" "1–5 min" "lo" 60 "hi" 300) (dict "label" "5–15 min" "lo" 300 "hi" 900) (dict "label" "15–30 min" "lo" 900 "hi" 1800) (dict "label" "30–60 min" "lo" 1800 "hi" 3600) (dict "label" "1 hour+" "lo" 3600 "hi" 1000000000) }}
+{{ $counts := slice }}{{ $binSecs := slice }}{{ $cmax := 1 }}
+{{ range $bins }}
+  {{ $b := . }}{{ $c := 0 }}{{ $t := 0 }}
+  {{ range $m.lengths }}{{ if and (ge . $b.lo) (lt . $b.hi) }}{{ $c = add $c 1 }}{{ $t = add $t . }}{{ end }}{{ end }}
+  {{ $counts = $counts | append $c }}{{ $binSecs = $binSecs | append $t }}{{ $cmax = math.Max $cmax $c }}
+{{ end }}
+{{ $sw := 440 }}{{ $lw := 80 }}{{ $rh := 22 }}
+<section class="bk-section">
+  <h2>Sitting length</h2>
+  <p class="bk-note">{{ len .lengths }} sittings, counted by how long each lasted.</p>
+  <figure class="viz">
+    <svg viewBox="0 0 {{ $sw }} {{ mul (len $bins) $rh }}" role="img" aria-labelledby="len-title">
+      <title id="len-title">Number of sittings by length</title>
+      {{ range $i, $b := $bins }}
+        {{ $c := index $counts $i }}
+        {{ $bwid := mul (div $c (float $cmax)) (sub $sw $lw 36) }}
+        {{ $y := mul $i $rh }}
+        {{ $tip := printf "Sittings of %s|%d sittings, %s%% of all of them|%s of reading in total" (lower $b.label) (int $c) (lang.FormatNumber 0 (mul 100 (div $c (float (math.Max 1 (len $m.lengths)))))) (partial "books/hours.html" (index $binSecs $i)) }}
+        <g class="hit" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title>
+          <rect class="hitbox" x="0" y="{{ $y }}" width="{{ $sw }}" height="{{ $rh }}"/>
+          <text class="axis" x="0" y="{{ add $y 14 }}">{{ $b.label }}</text>
+          <rect class="bar" x="{{ $lw }}" y="{{ add $y 4 }}" width="{{ math.Max 1 $bwid }}" height="{{ sub $rh 8 }}" rx="2"/>
+          <text class="axis" x="{{ add $lw $bwid 6 }}" y="{{ add $y 14 }}">{{ $c }}</text>
+        </g>
+      {{ end }}
+    </svg>
+  </figure>
+</section>
+</div>
+
+{{/* ---- Timeline: one line per book from first to last day read ---- */}}
+{{ $span := math.Max 1 (($today.Sub $start).Hours) }}
+{{ $row := 20 }}{{ $tw := 900 }}{{ $lab := 250 }}
+{{ $plot := sub $tw $lab 8 }}
+<section class="bk-section">
+  <h2>Book by book</h2>
+  <p class="bk-note">Each line runs from the day I first opened a book to the last. A filled dot means I finished it.</p>
+  <figure class="viz scroll">
+    <svg viewBox="0 0 {{ $tw }} {{ add (mul (len $books) $row) 22 }}" role="img" aria-labelledby="timeline-title">
+      <title id="timeline-title">When I read each book</title>
+      {{ range $y := seq $start.Year $today.Year }}
+        {{ $t := time.AsTime (printf "%d-01-01" $y) }}
+        {{ $x := add $lab (cond (lt $t.Unix $start.Unix) 0 (mul (div (($t.Sub $start).Hours) $span) $plot)) }}
+        <line class="grid" x1="{{ $x }}" x2="{{ $x }}" y1="0" y2="{{ mul (len $books) $row }}"/>
+        <text class="axis axis-strong" x="{{ add $x 4 }}" y="{{ add (mul (len $books) $row) 16 }}">{{ $y }}</text>
+      {{ end }}
+      {{ range $i, $b := $books }}
+        {{ $x1 := add $lab 4 (mul (div (((time.AsTime $b.first).Sub $start).Hours) $span) $plot) }}
+        {{ $x2 := add $lab 4 (mul (div (((time.AsTime $b.last).Sub $start).Hours) $span) $plot) }}
+        {{ $y := add (mul $i $row) 11 }}
+        {{ $f := time.AsTime $b.first }}{{ $l := time.AsTime $b.last }}
+        {{ $spanDays := add 1 (int (div ($l.Sub $f).Hours 24)) }}
+        {{ $state := index (dict "finished" "Finished" "reading" "Reading now" "aside" "Set aside") $b.status }}
+        {{ $tip := printf "%s|by %s|%s to %s, %d %s|%s over %d sittings on %d %s|Got to %s%%, %s" $b.title $b.author ($f.Format "2 Jan 2006") ($l.Format "2 Jan 2006") $spanDays (cond (eq $spanDays 1) "day" "days") (partial "books/hours.html" $b.secs) (int $b.sittings) (int $b.days) (cond (eq (int $b.days) 1) "day" "days") (string (math.Round (mul 100 $b.got))) (lower $state) }}
+        <g class="hit" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title>
+          <rect class="hitbox" x="0" y="{{ sub $y 10 }}" width="{{ $tw }}" height="{{ $row }}"/>
+          <text class="label" x="0" y="{{ add $y 4 }}">{{ truncate 40 $b.title }}</text>
+          <line class="span" x1="{{ $x1 }}" x2="{{ math.Max $x2 (add $x1 1) }}" y1="{{ $y }}" y2="{{ $y }}"/>
+          <circle class="{{ if eq $b.status "finished" }}done{{ else }}open{{ end }}" cx="{{ $x2 }}" cy="{{ $y }}" r="3.5"/>
+        </g>
+      {{ end }}
+    </svg>
+  </figure>
+</section>
+
+{{/* ---- Library ---- */}}
+<section class="bk-section">
+  <h2>Library</h2>
+  <table class="bk-table">
+    <thead>
+      <tr>
+        <th scope="col" colspan="2">Book</th>
+        <th scope="col" class="col-progress">Got to</th>
+        <th scope="col" class="num">Time</th>
+        <th scope="col" class="num col-pace">Pace</th>
+        <th scope="col" class="num">Last read</th>
+      </tr>
+    </thead>
+    {{ range $g := slice (dict "name" "Reading now" "books" $now) (dict "name" "Finished" "books" $finished) (dict "name" "Set aside" "books" $aside) }}
+    {{ with .books }}
+    <tbody>
+      <tr class="group"><th scope="rowgroup" colspan="6">{{ $g.name }}<span class="muted"> {{ len . }}</span></th></tr>
+      {{ range . }}
+      <tr>
+        <td class="col-cover">{{ partial "books/cover-img.html" (dict "book" . "w" 22 "h" 33) }}</td>
+        <td><span class="bk-title">{{ .title }}</span><span class="bk-author">{{ .author }}</span></td>
+        <td class="col-progress">{{ partial "books/progress.html" . }}</td>
+        <td class="num">{{ partial "books/hours.html" .secs }}</td>
+        <td class="num col-pace">{{ lang.FormatNumber 1 .pace }} min/p</td>
+        <td class="num">{{ (time.AsTime .last).Format "Jan 2006" }}</td>
+      </tr>
+      {{ end }}
+    </tbody>
+    {{ end }}
+    {{ end }}
+  </table>
+  <p class="bk-note">
+    "Got to" is the furthest point I reached, which can be past what I read if I skipped ahead.
+    Pace is minutes per page read. Page counts follow the font size I had set, so pace compares better within a book than between books.
+    "Set aside" means not opened for a month. Updated {{ $today.Format "2 January 2006" }}; covers from Open Library.
+  </p>
+</section>
+
+{{ partial "books/tooltip.html" . }}
+{{ else }}
+<h1>{{ .Title }}</h1>
+<p>No reading data yet. It appears here after the next sync from KOReader.</p>
+{{ end }}
+{{ end }}

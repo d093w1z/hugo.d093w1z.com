@@ -1,0 +1,8 @@
+{{- /* A cover at a given display size (dict "book" $b "w" 28 "h" 42), or a plain typeset stand-in when there is none. */ -}}
+{{- $b := .book -}}
+{{- with partialCached "books/cover.html" $b $b.title -}}
+  {{- $img := .Fill (printf "%dx%d Center q82 jpg" (mul $.w 2) (mul $.h 2)) -}}
+  <img class="cover" src="{{ $img.RelPermalink }}" width="{{ $.w }}" height="{{ $.h }}" alt="" loading="lazy" decoding="async">
+{{- else -}}
+  <span class="cover cover-none" style="width:{{ $.w }}px;height:{{ $.h }}px" aria-hidden="true"><span>{{ $b.title }}</span></span>
+{{- end -}}

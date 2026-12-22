@@ -1,0 +1,2 @@
+{{- /* Obsidian notes open with their own "# Title"; the page header already shows it, so drop a leading h1. */ -}}
+{{- replaceRE `^\s*<h1[^>]*>(?s:.*?)</h1>` "" .Content 1 | safeHTML -}}

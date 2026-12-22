@@ -1,0 +1,29 @@
+{{ define "main" }}
+<article>
+  <header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{ if eq .Section "posts" }}
+    <p class="meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>,
+      {{ .ReadingTime }} min read
+    </p>
+    {{ end }}
+  </header>
+  {{ if and .Params.toc (gt (len .Fragments.Headings) 0) }}
+  <details class="toc">
+    <summary>Contents</summary>
+    {{ .TableOfContents }}
+  </details>
+  {{ end }}
+  <div class="prose">{{ partial "content.html" . }}</div>
+  {{ with .GetTerms "tags" }}
+  <p class="tags">Tagged {{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}</p>
+  {{ end }}
+  {{ if eq .Section "posts" }}
+  <nav class="pager" aria-label="More posts">
+    {{ with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}"><span class="muted">Newer</span> {{ .Title }}</a>{{ end }}
+    {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}"><span class="muted">Older</span> {{ .Title }}</a>{{ end }}
+  </nav>
+  {{ end }}
+</article>
+{{ end }}

@@ -1,0 +1,19 @@
+{{- /* The repo's README, fetched at build time; relative links and images are pointed back at GitHub. */ -}}
+{{- $user := .Params.username | default "d093w1z" -}}
+{{- $repo := .Params.repo -}}
+{{- $branch := .Params.branch | default "main" -}}
+{{- $raw := printf "https://raw.githubusercontent.com/%s/%s/%s/" $user $repo $branch -}}
+{{- $web := printf "https://github.com/%s/%s/blob/%s/" $user $repo $branch -}}
+{{- with try (resources.GetRemote (print $raw "README.md")) -}}
+  {{- with .Err -}}
+    {{- warnf "README for %s/%s not fetched: %s" $user $repo . -}}
+    <p>The README couldn't be loaded. <a href="{{ $web }}README.md">Read it on GitHub</a>.</p>
+  {{- else with .Value -}}
+    {{- $md := .Content -}}
+    {{- $md = replaceRE `(!\[[^\]]*\]\()([^h#][^)]*)\)` (print "${1}" $raw "${2})") $md -}}
+    {{- $md = replaceRE `([^!]\[[^\]]*\]\()([^h#][^)]*)\)` (print "${1}" $web "${2})") $md -}}
+    {{- /* The README's own title repeats the page title. */ -}}
+    {{- $md = replaceRE `^\s*#\s[^\n]*\n` "" $md 1 -}}
+    {{- $md | markdownify -}}
+  {{- end -}}
+{{- end -}}
