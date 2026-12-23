@@ -147,3 +147,6 @@
 [data-theme=dark] .chroma .gt { color:#ff7b72 }
 [data-theme=dark] .chroma .gl { text-decoration:underline }
 [data-theme=dark] .chroma .w { color:#6e7681 }
+/* github-dark leaves these to the text colour; without them the light colours show through. */
+[data-theme=dark] .chroma .na, [data-theme=dark] .chroma .p, [data-theme=dark] .chroma .nb { color:inherit }
+[data-theme=dark] .chroma .bp { color:#8b949e }
