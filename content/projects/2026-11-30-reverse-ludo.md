@@ -16,7 +16,7 @@ author: d093w1z
 ---
 ![reverse-ludo-logo](/Assets/Files/reverse-ludo-logo.png)
 
-**Play:** [ludo.d093w1z.com](https://ludo.d093w1z.com) · **Write-up:** [Reverse Ludo: Testing a House Rule With Bots Before Playing It With Friends](/posts/reverse-ludo/)
+**Play:** [ludo.d093w1z.com](https://ludo.d093w1z.com)
 
 Ludo with one extra rule: a token may move **backward** along the track, mostly to capture someone who just passed it. Before playing it with friends, I measured which versions of that rule break the game, then built the one that held up into an online game.
 

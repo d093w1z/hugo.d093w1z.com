@@ -1,5 +1,5 @@
 ---
-title: DeInbox email cleanup
+title: DeInbox
 description: >-
   A privacy-focused Gmail cleaner: bulk trash or archive by sender, rule-based
   cleanup suggestions and one-click unsubscribe, with no AI reading your mail.

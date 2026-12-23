@@ -1,9 +1,9 @@
 ---
-title: Personal blog/website built using Hugo
+title: This site
 description: >-
   This site: Hugo with a theme of my own, published from Obsidian by n8n, with a
   books page built from my KOReader reading statistics.
-date: 2025-07-20T00:00:00.000Z
+date: 2025-03-21T00:00:00.000Z
 tags:
   - hugo
   - portfolio
