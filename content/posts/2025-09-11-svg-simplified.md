@@ -3,7 +3,9 @@ author: d093w1z
 title: SVG Simplified
 date: 2025-09-11T10:55:24.000Z
 publishDate: 2025-09-11T00:00:00.000Z
-description: Notes on SVG
+description: >-
+  Notes on SVG, an XML image format you can write by hand, put inline in HTML,
+  and style or animate with CSS and JavaScript.
 tags:
   - svg
   - image

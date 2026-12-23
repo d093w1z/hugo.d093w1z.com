@@ -3,7 +3,9 @@ author: d093w1z
 title: Interactive Piano DAW
 date: 2025-07-11T15:51:10.000Z
 publishDate: 2025-07-11T00:00:00.000Z
-description: A light-weight standalone DAW implementation for Piano.
+description: >-
+  A small piano DAW in the browser: switch cells on a grid of notes and press
+  play. Since rebuilt as Piano Roll v2.
 tags:
   - piano
   - synthesis

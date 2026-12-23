@@ -3,7 +3,9 @@ author: d093w1z
 title: Migrating from Kali Linux to EndeavourOS
 date: 2025-11-27T04:57:31.000Z
 publishDate: 2025-11-27T00:00:00.000Z
-description: I migrated my daily driver from Kali linux to EndeavourOS
+description: >-
+  Why I left Kali Linux after five years as my daily driver, why I picked
+  EndeavourOS, and how the move went.
 tags:
   - migration
   - os

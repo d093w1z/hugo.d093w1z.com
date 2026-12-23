@@ -3,7 +3,9 @@ author: d093w1z
 title: Remote Debugging in Visual Studio - Quick Notes
 date: 2026-04-24T10:08:57.000Z
 publishDate: 2026-04-24T00:00:00.000Z
-description: ''
+description: >-
+  Debugging an app on another machine from Visual Studio: run msvsmon on the
+  target, pick authentication, open the port and attach to the process.
 tags:
   - visual-studio
   - debugging

@@ -3,7 +3,9 @@ author: d093w1z
 title: '''Never Defend Yourself'' - Niccolò Machiavelli'
 date: 2025-07-23T14:38:38.000Z
 publishDate: 2025-07-23T00:00:00.000Z
-description: null
+description: >-
+  Notes on Machiavelli's "never defend yourself": why justifying yourself hands
+  others the right to judge you, and what to try instead.
 tags:
   - realism-in-politics
   - power-dynamics

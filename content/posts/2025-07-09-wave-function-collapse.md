@@ -3,7 +3,9 @@ author: d093w1z
 title: Wave Function Collapse
 date: 2025-07-08T00:28:58.000Z
 lastmod: 2025-07-09T00:28:58.000Z
-description: Wave function collapse algorithm overview
+description: >-
+  How Wave Function Collapse builds maps and textures from a few adjacency
+  rules, one constrained choice at a time.
 tags:
   - wave-function-collapse
   - entropy

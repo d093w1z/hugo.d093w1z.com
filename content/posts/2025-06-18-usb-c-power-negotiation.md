@@ -3,7 +3,10 @@ author: d093w1z
 title: USB-C Power Negotiation
 date: 2025-06-18T18:11:15.000Z
 lastmod: 2025-06-18T18:11:15.000Z
-description: null
+description: >-
+  How USB-C decides who supplies power and how much: CC pull-up and pull-down
+  resistors, the 5 V default, and the Power Delivery messages that go up to 100
+  W.
 tags:
   - usb-c
   - usb
