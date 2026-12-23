@@ -2,7 +2,7 @@
 title: About
 description: Mukesh Tandale is a software engineer in Pune who works on SolidWorks Composer at Dassault Systèmes, and builds small tools for music practice, personal finance and a self-hosted homelab.
 date: 2019-02-28
-aliases: [about-us, about-d093w1z, d093w1z]
+aliases: [contact, about-us, about-d093w1z, d093w1z]
 author: d093w1z
 ---
 
