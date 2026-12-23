@@ -3,14 +3,14 @@
 @font-face {
   font-family: "Literata";
   src: url("/fonts/literata.woff2") format("woff2");
-  font-weight: 200 900;
+  font-weight: 250 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Literata";
   src: url("/fonts/literata-italic.woff2") format("woff2");
-  font-weight: 200 900;
+  font-weight: 250 700;
   font-style: italic;
   font-display: swap;
 }
@@ -232,6 +232,12 @@ details.toc li { margin: 0.2rem 0; }
 .calendar svg, .viz.scroll svg { min-width: 40rem; }
 details.data { margin-top: 0.75rem; font-size: 0.875rem; }
 details.data table { margin-top: 0.75rem; width: 100%; max-width: 24rem; }
+details.data table.wide { max-width: none; }
+details.data th, details.data td { padding: 0.2rem 0.75rem 0.2rem 0; white-space: nowrap; }
+details.data td:last-child, details.data th:last-child { padding-right: 0; }
+details.data table.wide td:last-child { white-space: normal; }
+@media (max-width: 40rem) { details.data .narrow-hide { display: none; } }
+details.data th[scope=row] { font-weight: 400; color: var(--muted); }
 
 /* Chart tooltip (layouts/_partials/books/tooltip.html) */
 .tip {

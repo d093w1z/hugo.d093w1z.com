@@ -87,6 +87,15 @@
       <figcaption><strong>{{ $y }}</strong> {{ partial "books/hours.html" $total }} over {{ $active }} days</figcaption>
     </figure>
   {{ end }}
+  <details class="data">
+    <summary>Show reading days as a table</summary>
+    <table class="wide">
+      <thead><tr><th scope="col">Day</th><th scope="col" class="num">Time</th><th scope="col" class="num narrow-hide">Sittings</th><th scope="col">Books</th></tr></thead>
+      <tbody>{{ range sort $m.days "value" "desc" }}{{ $books := slice }}{{ range partial "books/top.html" (dict "map" (index $m.dayBooks .) "n" 3) }}{{ $books = $books | append (replaceRE `, [^,]+$` "" .) }}{{ end }}
+        <tr><td>{{ (time.AsTime .).Format "2 Jan 2006" }}</td><td class="num">{{ partial "books/minutes.html" (index $m.byDay .) }}</td><td class="num narrow-hide">{{ int (index $m.daySit .) }}</td><td>{{ delimit $books "; " }}</td></tr>{{ end }}
+      </tbody>
+    </table>
+  </details>
 </section>
 
 {{/* ---- Hours per month ---- */}}
@@ -173,6 +182,16 @@
       {{ end }}
     </svg>
   </figure>
+  <details class="data">
+    <summary>Show as a table</summary>
+    <table class="grid-table">
+      <thead><tr><th scope="col">Hour</th>{{ range slice "Mon" "Tue" "Wed" "Thu" "Fri" "Sat" "Sun" }}<th scope="col" class="num">{{ . }}</th>{{ end }}</tr></thead>
+      <tbody>{{ range $hr := seq 0 23 }}
+        <tr><th scope="row">{{ printf "%02d:00" $hr }}</th>{{ range $wd := slice 1 2 3 4 5 6 0 }}{{ $v := index $m.grid (printf "%d-%d" $wd $hr) | default 0 }}<td class="num">{{ if $v }}{{ math.Max 1 (math.Round (div $v 60.0)) }}{{ else }}<span class="muted">–</span>{{ end }}</td>{{ end }}</tr>{{ end }}
+      </tbody>
+    </table>
+    <p class="bk-note">Minutes, by the hour a sitting began.</p>
+  </details>
 </section>
 
 {{/* ---- Sitting lengths ---- */}}
