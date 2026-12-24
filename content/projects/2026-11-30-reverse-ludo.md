@@ -14,7 +14,7 @@ slug: reverse-ludo
 draft: false
 author: d093w1z
 ---
-![reverse-ludo-logo](/Assets/Files/reverse-ludo-logo.png)
+![reverse-ludo-logo|128](/Assets/Files/reverse-ludo-logo.png)
 
 **Play:** [ludo.d093w1z.com](https://ludo.d093w1z.com)
 
@@ -22,7 +22,7 @@ author: d093w1z
 
 Ludo with one extra rule: a token may move **backward** along the track, mostly to capture someone who just passed it. Before playing it with friends, I measured which versions of that rule break the game, then built the one that held up into an online game.
 
-![reverse-ludo-game-phone](/Assets/Files/reverse-ludo-game-phone.png)
+![reverse-ludo-game-phone|360](/Assets/Files/reverse-ludo-game-phone.png)
 
 ## What it is
 

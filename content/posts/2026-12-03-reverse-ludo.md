@@ -19,7 +19,7 @@ slug: reverse-ludo
 draft: false
 toc: true
 ---
-![reverse-ludo-logo](/Assets/Files/reverse-ludo-logo.png)
+![reverse-ludo-logo|128](/Assets/Files/reverse-ludo-logo.png)
 
 **Play it:** [ludo.d093w1z.com](https://ludo.d093w1z.com). Create a room, share the link with friends, or fill the empty seats with bots. It installs as an app on Android and iPhone.
 
@@ -104,7 +104,7 @@ It runs in a small Proxmox LXC under systemd. A push to `main` runs the tests on
 
 The source is in a private repo for now, so there are no code links here. The game itself is public.
 
-![reverse-ludo-home](/Assets/Files/reverse-ludo-home.png) ![reverse-ludo-lobby](/Assets/Files/reverse-ludo-lobby.png)
+![reverse-ludo-home|300](/Assets/Files/reverse-ludo-home.png) ![reverse-ludo-lobby|300](/Assets/Files/reverse-ludo-lobby.png)
 
 *The home screen, and a lobby with three bots. The rules are named for players, not variant letters: "Limited reverses" (F1–F3) is the recommended one, and the rest sit under "More rule variants".*
 
@@ -112,7 +112,7 @@ The source is in a private repo for now, so there are no code links here. The ga
 
 Most games are played on phones, held in one hand. The board is an SVG rotated so your colour is always bottom-left. Below it, a thumb bar: **Back**, the **die**, **Forward**. Tokens walk along the route square by square instead of sliding diagonally, and there are synthesized sounds (no audio files), vibration, light and dark themes, and a small hand-history log.
 
-![reverse-ludo-game-phone](/Assets/Files/reverse-ludo-game-phone.png)
+![reverse-ludo-game-phone|360](/Assets/Files/reverse-ludo-game-phone.png)
 
 *My turn after rolling a 3: the highlighted token can go either way, so both buttons light up. The dashed ↩ marks where Back would land (with hints on), and "2 left" is how many reverses I have for the rest of the game.*
 
