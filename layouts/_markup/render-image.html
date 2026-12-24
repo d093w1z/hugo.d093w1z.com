@@ -1,1 +1,5 @@
-<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- /* Obsidian size hints arrive as alt "name|300" or "name|300x200": strip them from the alt and use them as width/height. */ -}}
+{{- $alt := .PlainText -}}
+{{- $size := findRESubmatch `\|(\d+)(?:x(\d+))?$` $alt 1 -}}
+{{- with $size }}{{ $alt = replaceRE `\|\d+(x\d+)?$` "" $alt }}{{ end -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ $alt }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ with $size }}{{ with index (index . 0) 1 }} width="{{ . }}"{{ end }}{{ with index (index . 0) 2 }} height="{{ . }}"{{ end }}{{ end }} loading="lazy" decoding="async">
