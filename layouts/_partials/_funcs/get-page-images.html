@@ -1,0 +1,15 @@
+{{- /* Overrides Hugo's built-in lookup: every page's og:image / twitter:image is a card with its title.
+     Text stays in the middle 680px so WhatsApp's square crop of a small preview still shows it. */ -}}
+{{- $title := or .Title site.Title | plainify | htmlUnescape -}}
+{{- $font := resources.Get "og/literata-600.ttf" -}}
+{{- $size := cond (gt (len $title) 48) 52 64 -}}
+{{- $lines := math.Ceil (div (float (len $title)) (cond (eq $size 64) 17 21)) -}}
+{{- $y := math.Max 0 (int (div (sub 420 (mul $lines $size 1.3)) 2)) -}}
+{{- $text := (resources.Get "og/text.png").Filter (images.Text $title (dict
+  "font" $font "size" $size "color" "#1e2125" "linespacing" (int (mul $size 0.3))
+  "x" 340 "y" $y "alignx" "center")) -}}
+{{- $card := (resources.Get "og/base.png").Filter
+  (images.Overlay $text 260 60)
+  (images.Overlay (resources.Get "og/rule.png") 568 506)
+  (images.Text "d093w1z.com" (dict "font" $font "size" 28 "color" "#5d6570" "x" 600 "y" 530 "alignx" "center")) -}}
+{{- return slice (dict "Image" $card "RelPermalink" $card.RelPermalink "Permalink" $card.Permalink) -}}

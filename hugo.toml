@@ -27,7 +27,6 @@ id = "G-XQGJ56BSNH"
 author = "Mukesh Tandale"
 description = "Mukesh Tandale (d093w1z) writes about C++, Linux, his homelab, small tools for music practice, and what he reads."
 since = 2024
-images = ["images/avatar.jpg"] # default Open Graph image
 commit = "https://github.com/d093w1z/hugo.d093w1z.com/commit"
 
 # Footer links
