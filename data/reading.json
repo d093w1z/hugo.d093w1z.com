@@ -485,9 +485,9 @@
       "title": "The Mysterious Benedict Society",
       "author": "Trenton Lee Stewart",
       "pages": 794,
-      "read_pages": 382,
-      "furthest": 389,
-      "secs": 32176,
+      "read_pages": 402,
+      "furthest": 409,
+      "secs": 33165,
       "first": "2026-12-22",
       "last": "2026-12-28"
     }
@@ -3716,6 +3716,14 @@
       "w": 1,
       "secs": 820,
       "pages": 19
+    },
+    {
+      "b": "The Mysterious Benedict Society",
+      "d": "2026-12-28",
+      "h": 23,
+      "w": 1,
+      "secs": 989,
+      "pages": 21
     }
   ]
 }
