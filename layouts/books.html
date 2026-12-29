@@ -16,11 +16,12 @@
 </header>
 
 <dl class="bk-stats">
-  <div><dt>Time reading</dt><dd>{{ partial "books/hours.html" .totalSecs }}</dd></div>
+  <div><dt>Time reading</dt><dd>{{ partial "books/hours.html" .totalSecs }}{{ with .longDay.d }} <small title="{{ (time.AsTime .).Format "2 January 2006" }}">best day {{ partial "books/hours.html" $m.longDay.secs }}</small>{{ end }}</dd></div>
   <div><dt>Books</dt><dd>{{ len $books }}{{ with len $finished }} <small>{{ . }} finished</small>{{ end }}</dd></div>
+  <div><dt>Pages turned</dt><dd>{{ lang.FormatNumber 0 .totalTurns }}{{ with .pageDay.d }} <small title="{{ (time.AsTime .).Format "2 January 2006" }}">best day {{ $m.pageDay.pages }}</small>{{ end }}</dd></div>
   <div><dt>Reading days</dt><dd>{{ len .days }}</dd></div>
   <div><dt>Longest streak</dt><dd>{{ .best.n }} days <small>{{ (time.AsTime .best.from).Format "Jan 2006" }}</small></dd></div>
-  <div><dt>Typical sitting</dt><dd>{{ partial "books/minutes.html" .median }} <small>longest {{ partial "books/minutes.html" .longest }}</small></dd></div>
+  <div><dt>Typical sitting</dt><dd>{{ partial "books/hours.html" .median }} <small>longest {{ partial "books/minutes.html" .longest }}</small></dd></div>
 </dl>
 
 {{ with $now }}
@@ -41,6 +42,60 @@
   </div>
 </section>
 {{ end }}
+
+{{/* ---- Last 12 weeks: a bar a day, Monday first ---- */}}
+{{ $wkStart := $today.AddDate 0 0 (sub -77 (mod (add (int $today.Weekday) 6) 7)) }}
+{{ $recent := slice }}{{ $rmax := 1800 }}{{ $rsecs := 0 }}{{ $rdays := 0 }}{{ $rpages := 0 }}
+{{ range $i := seq 0 83 }}
+  {{ $d := $wkStart.AddDate 0 0 $i }}
+  {{ if le $d.Unix $today.Unix }}
+    {{ $k := $d.Format "2006-01-02" }}{{ $v := index $m.byDay $k | default 0 }}
+    {{ $recent = $recent | append (dict "d" $d "k" $k "secs" $v "pages" (index $m.dayPages $k | default 0)) }}
+    {{ $rmax = math.Max $rmax $v }}
+    {{ if $v }}{{ $rsecs = add $rsecs $v }}{{ $rdays = add $rdays 1 }}{{ $rpages = add $rpages (index $m.dayPages $k | default 0) }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ $rtop := math.Ceil (div $rmax 1800.0) }}
+{{ $w := 900 }}{{ $h := 120 }}{{ $pl := 30 }}{{ $pb := 20 }}
+{{ $bw := div (sub $w $pl) 84.0 }}
+<section class="bk-section">
+  <h2>The last 12 weeks</h2>
+  <p class="bk-note">{{ if $m.week.secs }}{{ partial "books/hours.html" $m.week.secs }} in the last seven days, on {{ $m.week.days }} {{ cond (eq $m.week.days 1) "day" "days" }}.{{ else }}Nothing in the last seven days.{{ end }}
+    {{ with $rdays }}{{ partial "books/hours.html" $rsecs }} over {{ . }} reading days in these weeks, about {{ math.Round (div $rpages (float .)) }} pages turned on each.{{ end }}</p>
+  <figure class="viz scroll recent">
+    <svg viewBox="0 0 {{ $w }} {{ add $h $pb }}" role="img" aria-labelledby="recent-title">
+      <title id="recent-title">Minutes read each day for the last 12 weeks</title>
+      {{ range $g := seq 0 (int $rtop) }}
+        {{ $gy := sub $h (mul (div $g $rtop) (sub $h 8)) }}
+        <line class="grid" x1="{{ $pl }}" x2="{{ $w }}" y1="{{ $gy }}" y2="{{ $gy }}"/>
+        {{ if eq (mod $g (cond (gt $rtop 6) 2 1)) 0 }}<text class="axis" x="{{ sub $pl 6 }}" y="{{ add $gy 4 }}" text-anchor="end">{{ if eq (mod $g 2) 0 }}{{ div $g 2 }}h{{ else }}{{ div $g 2 }}½h{{ end }}</text>{{ end }}
+      {{ end }}
+      {{ range $i, $x := $recent }}
+        {{ $bh := mul (div $x.secs (mul $rtop 1800.0)) (sub $h 8) }}
+        {{ $bx := add $pl (mul $i $bw) }}
+        {{ $tip := $x.d.Format "Monday 2 January 2006" }}
+        {{ if $x.secs }}
+          {{ $n := int (index $m.daySit $x.k) }}
+          {{ $tip = printf "%s|%s over %d %s, %d pages turned" $tip (partial "books/minutes.html" $x.secs) $n (cond (eq $n 1) "sitting" "sittings") (int $x.pages) }}
+          {{ range partial "books/top.html" (dict "map" (index $m.dayBooks $x.k) "n" 3) }}{{ $tip = printf "%s|%s" $tip . }}{{ end }}
+        {{ else }}{{ $tip = print $tip "|No reading" }}{{ end }}
+        <g class="hit" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title>
+          <rect class="hitbox" x="{{ $bx }}" y="0" width="{{ $bw }}" height="{{ $h }}"/>
+          {{ if $x.secs }}<rect class="bar" x="{{ add $bx 1 }}" y="{{ sub $h $bh }}" width="{{ sub $bw 2 }}" height="{{ $bh }}" rx="{{ cond (gt $bh 4) 2 0 }}"/>{{ end }}
+        </g>
+        {{ if eq (int $x.d.Weekday) 1 }}<text class="axis{{ if le $x.d.Day 7 }} axis-strong{{ end }}" x="{{ add $bx 1 }}" y="{{ add $h 16 }}">{{ $x.d.Format "2 Jan" }}</text>{{ end }}
+      {{ end }}
+      <line class="baseline" x1="{{ $pl }}" x2="{{ $w }}" y1="{{ $h }}" y2="{{ $h }}"/>
+    </svg>
+  </figure>
+  <details class="data">
+    <summary>Show as a table</summary>
+    <table>
+      <thead><tr><th scope="col">Day</th><th scope="col" class="num">Time</th><th scope="col" class="num">Pages turned</th></tr></thead>
+      <tbody>{{ range sort (where $recent "secs" "gt" 0) "k" "desc" }}<tr><td>{{ .d.Format "Mon 2 Jan" }}</td><td class="num">{{ partial "books/minutes.html" .secs }}</td><td class="num">{{ .pages }}</td></tr>{{ end }}</tbody>
+    </table>
+  </details>
+</section>
 
 {{/* ---- Calendar: one row of weeks per year, Monday first ---- */}}
 {{ $byDay := .byDay }}
@@ -156,19 +211,30 @@
 {{/* ---- Weekday by hour ---- */}}
 {{ $gmax := 1 }}{{ range $m.grid }}{{ $gmax = math.Max $gmax . }}{{ end }}
 {{ $gc := 17 }}{{ $gl := 32 }}{{ $gt := 16 }}
+{{ $wdSecs := dict }}{{ $wdMax := 1 }}
+{{ range $wd := seq 0 6 }}{{ $t := 0 }}{{ range $hr := seq 0 23 }}{{ $t = add $t (index $m.grid (printf "%d-%d" $wd $hr) | default 0) }}{{ end }}{{ $wdSecs = merge $wdSecs (dict (string $wd) $t) }}{{ $wdMax = math.Max $wdMax $t }}{{ end }}
+{{ $tx := add $gl (mul 24 $gc) 8 }}{{ $tw := 44 }}
 <section class="bk-section">
   <div class="bk-section-head">
     <h2>When I read</h2>
     {{ partial "books/key.html" (slice "less" "" "" "" "more") }}
   </div>
-  <p class="bk-note">Time by weekday and the hour a sitting began.</p>
+  <p class="bk-note">Time by weekday and the hour a sitting began, with each weekday's total at the end of its row.</p>
   <figure class="viz week">
-    <svg viewBox="0 0 {{ add $gl (mul 24 $gc) }} {{ add $gt (mul 7 $gc) }}" role="img" aria-labelledby="week-title">
+    <svg viewBox="0 0 {{ add $tx $tw 30 }} {{ add $gt (mul 7 $gc) }}" role="img" aria-labelledby="week-title">
       <title id="week-title">Reading time by weekday and hour</title>
       {{ range $hr := seq 0 6 18 }}<text class="axis" x="{{ add $gl (mul $hr $gc) }}" y="11">{{ printf "%02d:00" $hr }}</text>{{ end }}
+      <text class="axis" x="{{ $tx }}" y="11">Total</text>
       {{ range $row, $wd := slice 1 2 3 4 5 6 0 }}
         {{ $name := index (slice "Sun" "Mon" "Tue" "Wed" "Thu" "Fri" "Sat") $wd }}
         <text class="axis" x="0" y="{{ add $gt (mul $row $gc) 11 }}">{{ $name }}</text>
+        {{ $t := index $wdSecs (string $wd) }}
+        {{ $tip := printf "%ss in total|%s, %s of all my reading time" (index (slice "Sunday" "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday") $wd) (partial "books/hours.html" $t) (print (lang.FormatNumber 0 (mul 100 (div $t (float (math.Max 1 $m.totalSecs))))) "%") }}
+        <g class="hit" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title>
+          <rect class="hitbox" x="{{ $tx }}" y="{{ add $gt (mul $row $gc) }}" width="{{ add $tw 30 }}" height="{{ sub $gc 3 }}"/>
+          <rect class="bar" x="{{ $tx }}" y="{{ add $gt (mul $row $gc) 2 }}" width="{{ math.Max 1 (mul $tw (div $t (float $wdMax))) }}" height="{{ sub $gc 7 }}" rx="2"/>
+          <text class="axis" x="{{ add $tx (mul $tw (div $t (float $wdMax))) 4 }}" y="{{ add $gt (mul $row $gc) 11 }}">{{ math.Round (div $t 3600.0) }}h</text>
+        </g>
         {{ range $hr := seq 0 23 }}
           {{ $v := index $m.grid (printf "%d-%d" $wd $hr) | default 0 }}
           {{ $level := cond (eq $v 0) 0 (int (math.Ceil (mul 4 (div $v (float $gmax))))) }}
@@ -189,6 +255,7 @@
       <tbody>{{ range $hr := seq 0 23 }}
         <tr><th scope="row">{{ printf "%02d:00" $hr }}</th>{{ range $wd := slice 1 2 3 4 5 6 0 }}{{ $v := index $m.grid (printf "%d-%d" $wd $hr) | default 0 }}<td class="num">{{ if $v }}{{ math.Max 1 (math.Round (div $v 60.0)) }}{{ else }}<span class="muted">–</span>{{ end }}</td>{{ end }}</tr>{{ end }}
       </tbody>
+      <tfoot><tr><th scope="row">Total</th>{{ range $wd := slice 1 2 3 4 5 6 0 }}<td class="num">{{ math.Round (div (index $wdSecs (string $wd)) 60.0) }}</td>{{ end }}</tr></tfoot>
     </table>
     <p class="bk-note">Minutes, by the hour a sitting began.</p>
   </details>
@@ -249,7 +316,7 @@
         {{ $f := time.AsTime $b.first }}{{ $l := time.AsTime $b.last }}
         {{ $spanDays := add 1 (int (div ($l.Sub $f).Hours 24)) }}
         {{ $state := index (dict "finished" "Finished" "reading" "Reading now" "aside" "Set aside") $b.status }}
-        {{ $tip := printf "%s|by %s|%s to %s, %d %s|%s over %d sittings on %d %s|Got to %s%%, %s" $b.title $b.author ($f.Format "2 Jan 2006") ($l.Format "2 Jan 2006") $spanDays (cond (eq $spanDays 1) "day" "days") (partial "books/hours.html" $b.secs) (int $b.sittings) (int $b.days) (cond (eq (int $b.days) 1) "day" "days") (string (math.Round (mul 100 $b.got))) (lower $state) }}
+        {{ $tip := printf "%s|by %s|%s to %s, %d %s|%s over %d sittings on %d %s, %s a day|%d pages read, %d page turns|Got to %s%%, %s" $b.title $b.author ($f.Format "2 Jan 2006") ($l.Format "2 Jan 2006") $spanDays (cond (eq $spanDays 1) "day" "days") (partial "books/hours.html" $b.secs) (int $b.sittings) (int $b.days) (cond (eq (int $b.days) 1) "day" "days") (partial "books/minutes.html" (div $b.secs (math.Max 1 $b.days))) (int $b.pages_read) (int $b.turns) (string (math.Round (mul 100 $b.got))) (lower $state) }}
         <g class="hit" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title>
           <rect class="hitbox" x="0" y="{{ sub $y 10 }}" width="{{ $tw }}" height="{{ $row }}"/>
           <text class="label" x="0" y="{{ add $y 4 }}">{{ truncate 40 $b.title }}</text>
@@ -270,6 +337,8 @@
         <th scope="col" colspan="2">Book</th>
         <th scope="col" class="col-progress">Got to</th>
         <th scope="col" class="num">Time</th>
+        <th scope="col" class="num col-wide">Pages</th>
+        <th scope="col" class="num col-wide">Days</th>
         <th scope="col" class="num col-pace">Pace</th>
         <th scope="col" class="num">Last read</th>
       </tr>
@@ -277,13 +346,15 @@
     {{ range $g := slice (dict "name" "Reading now" "books" $now) (dict "name" "Finished" "books" $finished) (dict "name" "Set aside" "books" $aside) }}
     {{ with .books }}
     <tbody>
-      <tr class="group"><th scope="rowgroup" colspan="6">{{ $g.name }}<span class="muted"> {{ len . }}</span></th></tr>
+      <tr class="group"><th scope="rowgroup" colspan="8">{{ $g.name }}<span class="muted"> {{ len . }}</span></th></tr>
       {{ range . }}
       <tr>
         <td class="col-cover">{{ partial "books/cover-img.html" (dict "book" . "w" 22 "h" 33) }}</td>
-        <td><span class="bk-title">{{ .title }}</span><span class="bk-author">{{ .author }}</span></td>
+        <td><span class="bk-title">{{ .title }}</span><span class="bk-author">{{ .author }}</span>{{ with .series }}<span class="bk-sub">{{ . }}</span>{{ end }}</td>
         <td class="col-progress">{{ partial "books/progress.html" . }}</td>
         <td class="num">{{ partial "books/hours.html" .secs }}</td>
+        <td class="num col-wide">{{ .pages_read }}{{ if gt .turns (add .pages_read 5) }}<span class="bk-sub">{{ .turns }} turns</span>{{ end }}</td>
+        <td class="num col-wide">{{ .days }}<span class="bk-sub">{{ partial "books/hours.html" (div .secs (math.Max 1 .days)) }} a day</span></td>
         <td class="num col-pace">{{ lang.FormatNumber 1 .pace }} min/p</td>
         <td class="num">{{ (time.AsTime .last).Format "Jan 2006" }}</td>
       </tr>
@@ -294,6 +365,7 @@
   </table>
   <p class="bk-note">
     "Got to" is the furthest point I reached, which can be past what I read if I skipped ahead.
+    Pages counts each page once; when I turned pages far more often than that, the extra are re-reading and flicking back, shown as turns. Days is how many days I opened the book, with the average time on each.
     Pace is minutes per page read. Page counts follow the font size I had set, so pace compares better within a book than between books.
     "Set aside" means not opened for a month. Updated {{ $today.Format "2 January 2006" }}; covers from Open Library.
   </p>

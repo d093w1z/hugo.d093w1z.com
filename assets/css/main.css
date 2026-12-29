@@ -230,6 +230,9 @@ details.toc li { margin: 0.2rem 0; }
 .calendar { margin-bottom: 1rem; }
 .calendar, .viz.scroll { overflow-x: auto; }
 .calendar svg, .viz.scroll svg { min-width: 40rem; }
+/* Recent days are the point of this chart: on a narrow screen it opens scrolled to the right end. */
+.viz.recent { direction: rtl; }
+.viz.recent svg { direction: ltr; }
 details.data { margin-top: 0.75rem; font-size: 0.875rem; }
 details.data table { margin-top: 0.75rem; width: 100%; max-width: 24rem; }
 details.data table.wide { max-width: none; }
@@ -303,6 +306,8 @@ details.data th[scope=row] { font-weight: 400; color: var(--muted); }
 .bk-title { color: var(--ink); line-height: 1.3; }
 .bk-author { font-size: 0.8125rem; color: var(--muted); line-height: 1.3; }
 .bk-author::before { content: " by "; }
+.bk-sub { display: block; font-size: 0.8125rem; color: var(--muted); line-height: 1.3; }
+@media (max-width: 40rem) { .bk-table .col-wide { display: none; } }
 @media (max-width: 40rem) { .bk-author { display: block; } .bk-author::before { content: none; } }
 
 @media (max-width: 30rem) {

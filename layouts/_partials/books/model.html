@@ -15,31 +15,35 @@ Returns nil when there is no reading data yet.
 {{- range .books -}}
   {{- $b := . -}}
   {{- $hide := in $anon $b.author -}}
-  {{- $title := $b.title -}}{{- $author := $b.author -}}{{- $status := "" -}}{{- $isbn := "" -}}{{- $cover := "" -}}
+  {{- $title := $b.title -}}{{- $author := $b.author -}}{{- $series := $b.series | default "" -}}{{- $status := "" -}}{{- $isbn := "" -}}{{- $cover := "" -}}
   {{- with index $cur $b.title -}}
     {{- $hide = .hide | default false -}}
     {{- $title = .title | default $title -}}
     {{- $author = .author | default $author -}}
+    {{- $series = .series | default $series -}}
     {{- $status = .status | default "" -}}
     {{- $isbn = .isbn | default "" -}}
     {{- $cover = .cover | default "" -}}
   {{- end -}}
   {{- if not $hide -}}
     {{- $k := lower $title -}}
-    {{- $read := 0.0 -}}{{- $got := 0.0 -}}
-    {{- if gt $b.pages 0 -}}
-      {{- $read = div $b.read_pages (float $b.pages) -}}
-      {{- $got = math.Min 1 (div $b.furthest (float $b.pages)) -}}
-    {{- end -}}
-    {{- $e := dict "title" $title "author" $author "status" $status "secs" $b.secs "pages_read" $b.read_pages "read" $read "got" $got "first" $b.first "last" $b.last "isbn" $isbn "cover" $cover -}}
+    {{- /* parts: what was read, as from-to fractions of the book (ranges in scripts/reading.sql). */ -}}
+    {{- $parts := slice -}}
+    {{- range $b.ranges }}{{ $parts = $parts | append (dict "a" (index . 0) "z" (index . 1)) }}{{ end -}}
+    {{- $e := dict "title" $title "author" $author "series" $series "status" $status "secs" $b.secs "pages" $b.pages "turns" $b.turns "parts" $parts "refSecs" $b.secs "first" $b.first "last" $b.last "isbn" $isbn "cover" $cover -}}
     {{- with index $byKey $k -}}
+      {{- /* Another copy of the same book: add time and page turns, pool the parts read (overlaps are joined below),
+         and count pages by the copy I spent longest in (copies can differ: a PDF may have twice an EPUB's pages). */ -}}
+      {{- $longer := gt $b.secs .refSecs -}}
       {{- $e = merge . (dict
             "secs" (add .secs $b.secs)
-            "pages_read" (add .pages_read $b.read_pages)
-            "read" (math.Max .read $read)
-            "got" (math.Max .got $got)
+            "turns" (add .turns $b.turns)
+            "parts" (.parts | append $parts)
+            "pages" (cond $longer $b.pages .pages)
+            "refSecs" (cond $longer $b.secs .refSecs)
             "first" (cond (lt $b.first .first) $b.first .first)
             "last" (cond (gt $b.last .last) $b.last .last)
+            "series" (.series | default $series)
             "status" (.status | default $status)
             "isbn" (.isbn | default $isbn)
             "cover" (.cover | default $cover)) -}}
@@ -54,6 +58,21 @@ Returns nil when there is no reading data yet.
 {{- $shown := dict -}}
 {{- range $k, $e := $byKey -}}
   {{- if ge $e.secs 300 -}}
+    {{- /* Join overlapping parts; read is the share of the book covered, got the furthest point. */ -}}
+    {{- $read := 0.0 -}}{{- $got := 0.0 -}}{{- $ca := -1.0 -}}{{- $cz := -1.0 -}}
+    {{- range sort $e.parts "a" -}}
+      {{- if gt .a (add $cz 0.0002) -}}
+        {{- if ge $ca 0.0 }}{{ $read = add $read (sub $cz $ca) }}{{ end -}}
+        {{- $ca = .a -}}{{- $cz = .z -}}
+      {{- else -}}
+        {{- $cz = math.Max $cz .z -}}
+      {{- end -}}
+      {{- $got = math.Max $got .z -}}
+    {{- end -}}
+    {{- if ge $ca 0.0 }}{{ $read = add $read (sub $cz $ca) }}{{ end -}}
+    {{- $read = math.Min 1 $read -}}{{- $got = math.Min 1 $got -}}
+    {{- $pagesRead := int (math.Round (mul $read $e.pages)) -}}
+    {{- $e = merge $e (dict "read" $read "got" $got "pages_read" $pagesRead) -}}
     {{- $s := $e.status -}}
     {{- if not $s -}}
       {{- $s = cond (ge $e.read 0.95) "finished" (cond (le (($today.Sub (time.AsTime $e.last)).Hours) 720) "reading" "aside") -}}
@@ -72,7 +91,7 @@ Returns nil when there is no reading data yet.
 {{- $monthBooks := dict -}}{{- $monthSit := dict -}}{{- $monthDays := dict -}}
 {{- $gridSit := dict -}}
 {{- $bookSit := dict -}}{{- $bookDays := dict -}}{{- $seenDay := dict -}}
-{{- $lengths := slice -}}{{- $totalSecs := 0 -}}
+{{- $lengths := slice -}}{{- $totalSecs := 0 -}}{{- $dayPages := dict -}}{{- $totalTurns := 0 -}}
 {{- range .sessions -}}
   {{- $k := index $keyOf .b -}}
   {{- if and $k (index $shown $k) -}}
@@ -80,6 +99,8 @@ Returns nil when there is no reading data yet.
     {{- $m := substr .d 0 7 -}}
     {{- $g := printf "%d-%d" (int .w) (int .h) -}}
     {{- $byDay = merge $byDay (dict .d (add (index $byDay .d | default 0) .secs)) -}}
+    {{- $dayPages = merge $dayPages (dict .d (add (index $dayPages .d | default 0) .pages)) -}}
+    {{- $totalTurns = add $totalTurns .pages -}}
     {{- $byMonth = merge $byMonth (dict $m (add (index $byMonth $m | default 0) .secs)) -}}
     {{- $grid = merge $grid (dict $g (add (index $grid $g | default 0) .secs)) -}}
     {{- $db := index $dayBooks .d | default dict -}}
@@ -133,6 +154,15 @@ Returns nil when there is no reading data yet.
   {{- if le $gap 24 }}{{ $current = $run }}{{ end -}}
 {{- end -}}
 
+{{- /* Best days, and the last seven days up to the export date. */ -}}
+{{- $longDay := dict "d" "" "secs" 0 -}}{{- $pageDay := dict "d" "" "pages" 0 -}}
+{{- range $d, $v := $byDay }}{{ if gt $v $longDay.secs }}{{ $longDay = dict "d" $d "secs" $v }}{{ end }}{{ end -}}
+{{- range $d, $v := $dayPages }}{{ if gt $v $pageDay.pages }}{{ $pageDay = dict "d" $d "pages" $v }}{{ end }}{{ end -}}
+{{- $week := dict "secs" 0 "days" 0 -}}
+{{- range $i := seq 0 6 -}}
+  {{- with index $byDay (($today.AddDate 0 0 (sub 0 $i)).Format "2006-01-02") }}{{ $week = dict "secs" (add $week.secs .) "days" (add $week.days 1) }}{{ end -}}
+{{- end -}}
+
 {{- $sorted := sort $lengths -}}
 {{- $median := 0 -}}{{- $longest := 0 -}}
 {{- with $sorted }}{{ $median = index . (div (len .) 2) }}{{ $longest = index . (sub (len .) 1) }}{{ end -}}
@@ -143,7 +173,8 @@ Returns nil when there is no reading data yet.
     "byDay" $byDay "byMonth" $byMonth "grid" $grid "days" $days
     "dayBooks" $dayBooks "daySit" $daySit "monthBooks" $monthBooks "monthSit" $monthSit "monthDays" $monthDays "gridSit" $gridSit
     "lengths" $lengths "median" $median "longest" $longest
-    "totalSecs" $totalSecs
+    "totalSecs" $totalSecs "totalTurns" $totalTurns "dayPages" $dayPages
+    "longDay" $longDay "pageDay" $pageDay "week" $week
     "best" $best "current" $current
 -}}
 {{- end -}}

@@ -1,7 +1,6 @@
 -- KOReader statistics.sqlite3 -> data/reading.json (one JSON object), read by layouts/books.html.
 --   sqlite3 -readonly statistics.sqlite3 < scripts/reading.sql > data/reading.json
 -- Exports every book and every reading session; data/books.yaml decides what the page shows.
--- page_stat is KOReader's view that rescales old page numbers to each book's current page count.
 -- ponytail: fixed IST offset (+330 minutes); change it here if you move time zones.
 WITH
 ev AS (
@@ -18,11 +17,27 @@ sessions AS (
   FROM numbered n JOIN book b ON b.id = n.id_book
   GROUP BY n.id_book, n.sid
 ),
-seen AS (SELECT id_book, COUNT(DISTINCT page) AS pages, MAX(page) AS furthest FROM page_stat GROUP BY id_book),
+-- The parts of each book read, as fractions of the book: page p of n is [(p-1)/n, p/n]. Fractions survive font
+-- changes and let the page merge copies of one book without counting a page twice. Overlapping ranges are joined.
+r AS (
+  SELECT id_book, (page - 1) * 1.0 / total_pages AS a, page * 1.0 / total_pages AS z
+  FROM page_stat_data WHERE total_pages > 0 AND page > 0
+),
+r2 AS (
+  SELECT *, MAX(z) OVER (PARTITION BY id_book ORDER BY a, z ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS reach
+  FROM r
+),
+r3 AS (SELECT *, SUM(reach IS NULL OR a > reach + 1e-9) OVER (PARTITION BY id_book ORDER BY a, z) AS grp FROM r2),
+islands AS (SELECT id_book, MIN(a) AS a, MAX(z) AS z FROM r3 GROUP BY id_book, grp),
+seen AS (
+  SELECT id_book, json_group_array(json_array(ROUND(a, 4), ROUND(z, 4))) AS ranges
+  FROM (SELECT * FROM islands ORDER BY id_book, a) GROUP BY id_book
+),
 books AS (
   SELECT b.title,
          REPLACE(TRIM(COALESCE(b.authors, '')), CHAR(10), ', ') AS author,
-         b.pages, COALESCE(s.pages, 0) AS read_pages, COALESCE(s.furthest, 0) AS furthest,
+         NULLIF(NULLIF(TRIM(COALESCE(b.series, '')), 'N/A'), '') AS series,
+         b.pages, COALESCE(s.ranges, '[]') AS ranges, COUNT(*) AS turns,
          SUM(p.duration) AS secs,
          date(MIN(p.start_time), 'unixepoch', '+330 minutes') AS first,
          date(MAX(p.start_time), 'unixepoch', '+330 minutes') AS last
@@ -32,8 +47,8 @@ books AS (
 SELECT json_object(
   'generated', strftime('%Y-%m-%d', 'now', '+330 minutes'),
   'books', json((SELECT json_group_array(json_object(
-              'title', title, 'author', author, 'pages', pages, 'read_pages', read_pages,
-              'furthest', furthest, 'secs', secs, 'first', first, 'last', last))
+              'title', title, 'author', author, 'series', series, 'pages', pages, 'ranges', json(ranges),
+              'turns', turns, 'secs', secs, 'first', first, 'last', last))
             FROM (SELECT * FROM books ORDER BY first))),
   'sessions', json((SELECT json_group_array(json_object(
               'b', b,

@@ -2,7 +2,7 @@
   "_about": [
     "Curation for the /books/ page. Keys are titles exactly as KOReader stores them.",
     "title: name to show; entries with the same title are merged into one book.",
-    "author: author to show. status: finished | stopped | reading (otherwise worked out from the data).",
+    "author: author to show. series: series to show (KOReader's own is used otherwise). status: finished | stopped | reading (otherwise worked out from the data).",
     "hide: true leaves it out of data/reading.json entirely, so it never reaches the public repo.",
     "Books whose author is empty, N/A or Unknown are left out unless listed here.",
     "isbn or cover (an image URL) pick the cover when the automatic Open Library lookup gets it wrong.",

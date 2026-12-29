@@ -4,9 +4,23 @@
     {
       "title": "A discourse on method",
       "author": "Descartes, René, 1596-1650",
+      "series": null,
       "pages": 296,
-      "read_pages": 13,
-      "furthest": 16,
+      "ranges": [
+        [
+          0.0034,
+          0.0338
+        ],
+        [
+          0.0372,
+          0.0473
+        ],
+        [
+          0.0507,
+          0.0541
+        ]
+      ],
+      "turns": 15,
       "secs": 431,
       "first": "2025-01-15",
       "last": "2025-01-15"
@@ -14,9 +28,39 @@
     {
       "title": "Lords of the Deccan: Southern India From the Chalukyas to the Cholas",
       "author": "Anirudh Kanisetti",
+      "series": null,
       "pages": 1091,
-      "read_pages": 79,
-      "furthest": 175,
+      "ranges": [
+        [
+          0.0,
+          0.0042
+        ],
+        [
+          0.0055,
+          0.0493
+        ],
+        [
+          0.0502,
+          0.0706
+        ],
+        [
+          0.1476,
+          0.1485
+        ],
+        [
+          0.1512,
+          0.1522
+        ],
+        [
+          0.1549,
+          0.1567
+        ],
+        [
+          0.1595,
+          0.1604
+        ]
+      ],
+      "turns": 114,
       "secs": 7580,
       "first": "2025-01-15",
       "last": "2025-01-16"
@@ -24,9 +68,23 @@
     {
       "title": "Capitalist Realism: Is There No Alternative?",
       "author": "Mark Fisher",
+      "series": null,
       "pages": 165,
-      "read_pages": 7,
-      "furthest": 17,
+      "ranges": [
+        [
+          0.0485,
+          0.0684
+        ],
+        [
+          0.0769,
+          0.0909
+        ],
+        [
+          0.097,
+          0.103
+        ]
+      ],
+      "turns": 7,
       "secs": 624,
       "first": "2025-01-16",
       "last": "2025-01-17"
@@ -34,9 +92,15 @@
     {
       "title": "A Discourse on Method; Meditations on the First Philosophy; Principles of Philosophy",
       "author": "René Descartes & John Veitch & A. D. Lindsay",
+      "series": null,
       "pages": 296,
-      "read_pages": 3,
-      "furthest": 4,
+      "ranges": [
+        [
+          0.0034,
+          0.0135
+        ]
+      ],
+      "turns": 3,
       "secs": 43,
       "first": "2025-01-16",
       "last": "2025-01-16"
@@ -44,9 +108,19 @@
     {
       "title": "Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems",
       "author": "Martin Kleppmann",
+      "series": null,
       "pages": 1371,
-      "read_pages": 2,
-      "furthest": 246,
+      "ranges": [
+        [
+          0.0058,
+          0.0066
+        ],
+        [
+          0.1787,
+          0.1794
+        ]
+      ],
+      "turns": 2,
       "secs": 18,
       "first": "2025-01-17",
       "last": "2025-01-17"
@@ -54,9 +128,51 @@
     {
       "title": "Lords of the Deccan: Southern India From the Chalukyas to the Cholas",
       "author": "Anirudh Kanisetti",
+      "series": null,
       "pages": 1048,
-      "read_pages": 62,
-      "furthest": 754,
+      "ranges": [
+        [
+          0.0,
+          0.0014
+        ],
+        [
+          0.0028,
+          0.0042
+        ],
+        [
+          0.0688,
+          0.0855
+        ],
+        [
+          0.0856,
+          0.091
+        ],
+        [
+          0.0913,
+          0.0923
+        ],
+        [
+          0.0942,
+          0.0951
+        ],
+        [
+          0.0955,
+          0.1231
+        ],
+        [
+          0.1347,
+          0.1365
+        ],
+        [
+          0.1375,
+          0.1384
+        ],
+        [
+          0.7185,
+          0.7195
+        ]
+      ],
+      "turns": 122,
       "secs": 7698,
       "first": "2025-01-17",
       "last": "2025-01-22"
@@ -64,9 +180,19 @@
     {
       "title": "Oh Shit, Git!?!",
       "author": "N/A",
+      "series": null,
       "pages": 18,
-      "read_pages": 16,
-      "furthest": 17,
+      "ranges": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.5556,
+          0.9444
+        ]
+      ],
+      "turns": 23,
       "secs": 1086,
       "first": "2025-01-18",
       "last": "2025-01-18"
@@ -74,9 +200,31 @@
     {
       "title": "High School English Grammar and Composition",
       "author": "P. C. Wren, H. Martin",
+      "series": null,
       "pages": 1344,
-      "read_pages": 10,
-      "furthest": 118,
+      "ranges": [
+        [
+          0.0,
+          0.0007
+        ],
+        [
+          0.0082,
+          0.0089
+        ],
+        [
+          0.0536,
+          0.0573
+        ],
+        [
+          0.058,
+          0.0588
+        ],
+        [
+          0.0863,
+          0.0878
+        ]
+      ],
+      "turns": 13,
       "secs": 597,
       "first": "2025-01-19",
       "last": "2025-01-19"
@@ -84,9 +232,23 @@
     {
       "title": "Capitalist Realism: Is There No Alternative?",
       "author": "Mark Fisher",
+      "series": null,
       "pages": 186,
-      "read_pages": 12,
-      "furthest": 19,
+      "ranges": [
+        [
+          0.0,
+          0.0119
+        ],
+        [
+          0.0496,
+          0.0824
+        ],
+        [
+          0.0854,
+          0.1037
+        ]
+      ],
+      "turns": 21,
       "secs": 1410,
       "first": "2025-01-22",
       "last": "2025-01-26"
@@ -94,9 +256,15 @@
     {
       "title": "The art of profiling : reading people right the first time ",
       "author": "Korem, Danny",
+      "series": null,
       "pages": 280,
-      "read_pages": 11,
-      "furthest": 11,
+      "ranges": [
+        [
+          0.0036,
+          0.0393
+        ]
+      ],
+      "turns": 17,
       "secs": 775,
       "first": "2025-01-31",
       "last": "2025-02-02"
@@ -104,9 +272,15 @@
     {
       "title": "Subtle Art of Not Giving a Fuck, The - Mark Manson (1108)",
       "author": "N/A",
+      "series": null,
       "pages": 201,
-      "read_pages": 2,
-      "furthest": 2,
+      "ranges": [
+        [
+          0.0,
+          0.01
+        ]
+      ],
+      "turns": 3,
       "secs": 247,
       "first": "2025-02-02",
       "last": "2025-02-05"
@@ -114,9 +288,39 @@
     {
       "title": "shivajihistimes00sarkrich.kepub",
       "author": "N/A",
+      "series": null,
       "pages": 491,
-      "read_pages": 12,
-      "furthest": 33,
+      "ranges": [
+        [
+          0.0,
+          0.008
+        ],
+        [
+          0.0081,
+          0.0102
+        ],
+        [
+          0.012,
+          0.0139
+        ],
+        [
+          0.0179,
+          0.0239
+        ],
+        [
+          0.0346,
+          0.0367
+        ],
+        [
+          0.053,
+          0.055
+        ],
+        [
+          0.0631,
+          0.0672
+        ]
+      ],
+      "turns": 19,
       "secs": 1050,
       "first": "2025-02-04",
       "last": "2025-02-05"
@@ -124,9 +328,27 @@
     {
       "title": "Shivaji His Life & Times By Gajanan Bhaskar Mehendale",
       "author": "Gajanan Bhaskar Mehendale",
+      "series": null,
       "pages": 2808,
-      "read_pages": 7,
-      "furthest": 18,
+      "ranges": [
+        [
+          0.0,
+          0.0004
+        ],
+        [
+          0.0008,
+          0.0012
+        ],
+        [
+          0.0039,
+          0.0048
+        ],
+        [
+          0.0056,
+          0.0065
+        ]
+      ],
+      "turns": 11,
       "secs": 845,
       "first": "2025-02-05",
       "last": "2025-02-05"
@@ -134,9 +356,31 @@
     {
       "title": "Shivaji His Life & Times By Gajanan Bhaskar Mehendale",
       "author": "Gajanan Bhaskar Mehendale",
+      "series": null,
       "pages": 2721,
-      "read_pages": 7,
-      "furthest": 19,
+      "ranges": [
+        [
+          0.0004,
+          0.0007
+        ],
+        [
+          0.0015,
+          0.0018
+        ],
+        [
+          0.0029,
+          0.004
+        ],
+        [
+          0.0059,
+          0.0062
+        ],
+        [
+          0.0066,
+          0.007
+        ]
+      ],
+      "turns": 10,
       "secs": 245,
       "first": "2025-02-05",
       "last": "2025-02-05"
@@ -144,9 +388,19 @@
     {
       "title": "The Art of Profiling",
       "author": "Danny Korem",
+      "series": null,
       "pages": 281,
-      "read_pages": 2,
-      "furthest": 14,
+      "ranges": [
+        [
+          0.0356,
+          0.0391
+        ],
+        [
+          0.0463,
+          0.0498
+        ]
+      ],
+      "turns": 2,
       "secs": 210,
       "first": "2025-02-05",
       "last": "2025-02-05"
@@ -154,9 +408,31 @@
     {
       "title": "D:\\wwwroot\\cleverpdf-web\\15913058\\The art of profiling _ reading - Korem, Danny.epub",
       "author": "Korem, Danny",
+      "series": null,
       "pages": 560,
-      "read_pages": 8,
-      "furthest": 37,
+      "ranges": [
+        [
+          0.0,
+          0.0071
+        ],
+        [
+          0.0357,
+          0.0375
+        ],
+        [
+          0.0536,
+          0.0554
+        ],
+        [
+          0.0571,
+          0.0589
+        ],
+        [
+          0.0643,
+          0.0661
+        ]
+      ],
+      "turns": 8,
       "secs": 436,
       "first": "2025-02-05",
       "last": "2025-02-27"
@@ -164,9 +440,19 @@
     {
       "title": "Danny Korem - The Art of Profiling",
       "author": "N/A",
+      "series": null,
       "pages": 281,
-      "read_pages": 16,
-      "furthest": 25,
+      "ranges": [
+        [
+          0.0285,
+          0.032
+        ],
+        [
+          0.0391,
+          0.089
+        ]
+      ],
+      "turns": 17,
       "secs": 1001,
       "first": "2025-02-05",
       "last": "2025-02-08"
@@ -174,9 +460,47 @@
     {
       "title": "Programming Windows with MFC, Second Edition",
       "author": "Unknown",
+      "series": null,
       "pages": 4768,
-      "read_pages": 9,
-      "furthest": 47,
+      "ranges": [
+        [
+          0.0,
+          0.0002
+        ],
+        [
+          0.0019,
+          0.0021
+        ],
+        [
+          0.0044,
+          0.0046
+        ],
+        [
+          0.0052,
+          0.0055
+        ],
+        [
+          0.0057,
+          0.0059
+        ],
+        [
+          0.0063,
+          0.0065
+        ],
+        [
+          0.0082,
+          0.0084
+        ],
+        [
+          0.0088,
+          0.009
+        ],
+        [
+          0.0096,
+          0.0099
+        ]
+      ],
+      "turns": 10,
       "secs": 300,
       "first": "2025-02-25",
       "last": "2025-02-25"
@@ -184,9 +508,107 @@
     {
       "title": "ProgrammingMFC2ed.epub",
       "author": "Unknown",
+      "series": null,
       "pages": 4884,
-      "read_pages": 101,
-      "furthest": 4196,
+      "ranges": [
+        [
+          0.0,
+          0.0002
+        ],
+        [
+          0.0008,
+          0.001
+        ],
+        [
+          0.0014,
+          0.0016
+        ],
+        [
+          0.0035,
+          0.0037
+        ],
+        [
+          0.0051,
+          0.0053
+        ],
+        [
+          0.0055,
+          0.0057
+        ],
+        [
+          0.7142,
+          0.7144
+        ],
+        [
+          0.7729,
+          0.7731
+        ],
+        [
+          0.8196,
+          0.82
+        ],
+        [
+          0.8202,
+          0.8266
+        ],
+        [
+          0.827,
+          0.8282
+        ],
+        [
+          0.8284,
+          0.8296
+        ],
+        [
+          0.8299,
+          0.8323
+        ],
+        [
+          0.8327,
+          0.8374
+        ],
+        [
+          0.8376,
+          0.8378
+        ],
+        [
+          0.838,
+          0.8382
+        ],
+        [
+          0.8387,
+          0.8391
+        ],
+        [
+          0.8401,
+          0.8405
+        ],
+        [
+          0.8407,
+          0.8409
+        ],
+        [
+          0.8411,
+          0.8413
+        ],
+        [
+          0.8493,
+          0.8495
+        ],
+        [
+          0.8497,
+          0.8499
+        ],
+        [
+          0.8522,
+          0.8524
+        ],
+        [
+          0.8587,
+          0.8591
+        ]
+      ],
+      "turns": 113,
       "secs": 3967,
       "first": "2025-02-25",
       "last": "2025-10-29"
@@ -194,9 +616,35 @@
     {
       "title": "Army Doctrine Publication ADP 6-22 Army Leadership and the Profession Change 1 November 2019",
       "author": "United States Government Us Army",
+      "series": null,
       "pages": 430,
-      "read_pages": 24,
-      "furthest": 296,
+      "ranges": [
+        [
+          0.0116,
+          0.014
+        ],
+        [
+          0.0302,
+          0.0326
+        ],
+        [
+          0.0488,
+          0.0581
+        ],
+        [
+          0.0605,
+          0.0791
+        ],
+        [
+          0.0837,
+          0.1047
+        ],
+        [
+          0.686,
+          0.6884
+        ]
+      ],
+      "turns": 33,
       "secs": 1484,
       "first": "2025-02-26",
       "last": "2025-11-01"
@@ -204,9 +652,15 @@
     {
       "title": "Thinking, Fast and Slow - Daniel Kahneman (2090)",
       "author": "N/A",
+      "series": null,
       "pages": 1636,
-      "read_pages": 1,
-      "furthest": 8,
+      "ranges": [
+        [
+          0.0043,
+          0.0051
+        ]
+      ],
+      "turns": 2,
       "secs": 103,
       "first": "2025-02-27",
       "last": "2025-02-27"
@@ -214,9 +668,23 @@
     {
       "title": "The Company of Women",
       "author": "Khushwant Singh",
+      "series": null,
       "pages": 648,
-      "read_pages": 11,
-      "furthest": 18,
+      "ranges": [
+        [
+          0.0046,
+          0.0062
+        ],
+        [
+          0.0093,
+          0.0123
+        ],
+        [
+          0.0154,
+          0.0278
+        ]
+      ],
+      "turns": 11,
       "secs": 728,
       "first": "2025-03-02",
       "last": "2025-03-05"
@@ -224,9 +692,55 @@
     {
       "title": "Crime and Punishment",
       "author": "Fyodor Dostoyevsky",
+      "series": null,
       "pages": 1436,
-      "read_pages": 95,
-      "furthest": 130,
+      "ranges": [
+        [
+          0.0,
+          0.0008
+        ],
+        [
+          0.003,
+          0.0038
+        ],
+        [
+          0.006,
+          0.0068
+        ],
+        [
+          0.009,
+          0.0113
+        ],
+        [
+          0.012,
+          0.0143
+        ],
+        [
+          0.0165,
+          0.0303
+        ],
+        [
+          0.0339,
+          0.0388
+        ],
+        [
+          0.0488,
+          0.0495
+        ],
+        [
+          0.0501,
+          0.055
+        ],
+        [
+          0.0558,
+          0.0843
+        ],
+        [
+          0.085,
+          0.0905
+        ]
+      ],
+      "turns": 166,
       "secs": 9393,
       "first": "2025-03-08",
       "last": "2025-04-20"
@@ -234,9 +748,23 @@
     {
       "title": "A Foundation Course in Reading German",
       "author": "Howard Martin, Alan Ng",
+      "series": null,
       "pages": 532,
-      "read_pages": 8,
-      "furthest": 33,
+      "ranges": [
+        [
+          0.0019,
+          0.0038
+        ],
+        [
+          0.0056,
+          0.0075
+        ],
+        [
+          0.0508,
+          0.062
+        ]
+      ],
+      "turns": 8,
       "secs": 473,
       "first": "2025-03-19",
       "last": "2025-03-21"
@@ -244,9 +772,31 @@
     {
       "title": "The Shortest History of War",
       "author": "Gwynne Dyer",
+      "series": null,
       "pages": 486,
-      "read_pages": 108,
-      "furthest": 118,
+      "ranges": [
+        [
+          0.0021,
+          0.0041
+        ],
+        [
+          0.0123,
+          0.0855
+        ],
+        [
+          0.0864,
+          0.0988
+        ],
+        [
+          0.1029,
+          0.2099
+        ],
+        [
+          0.214,
+          0.2428
+        ]
+      ],
+      "turns": 144,
       "secs": 15950,
       "first": "2025-03-24",
       "last": "2026-04-19"
@@ -254,9 +804,15 @@
     {
       "title": "N or M?",
       "author": "Agatha Christie",
+      "series": "Tommy Tuppence Mysteries #3",
       "pages": 397,
-      "read_pages": 15,
-      "furthest": 16,
+      "ranges": [
+        [
+          0.0025,
+          0.0403
+        ]
+      ],
+      "turns": 27,
       "secs": 5769,
       "first": "2025-03-24",
       "last": "2026-12-22"
@@ -264,9 +820,55 @@
     {
       "title": "Six-Minute X-Ray: Rapid Behavior Profiling",
       "author": "Chase Hughes",
+      "series": null,
       "pages": 595,
-      "read_pages": 105,
-      "furthest": 122,
+      "ranges": [
+        [
+          0.0,
+          0.0022
+        ],
+        [
+          0.0073,
+          0.0196
+        ],
+        [
+          0.022,
+          0.0269
+        ],
+        [
+          0.0342,
+          0.0367
+        ],
+        [
+          0.0391,
+          0.0489
+        ],
+        [
+          0.0513,
+          0.1345
+        ],
+        [
+          0.1361,
+          0.1597
+        ],
+        [
+          0.1613,
+          0.1664
+        ],
+        [
+          0.1681,
+          0.1731
+        ],
+        [
+          0.1748,
+          0.1765
+        ],
+        [
+          0.1782,
+          0.205
+        ]
+      ],
+      "turns": 146,
       "secs": 7812,
       "first": "2025-04-03",
       "last": "2025-04-10"
@@ -274,9 +876,23 @@
     {
       "title": "Narrative Economics",
       "author": "Robert J. Shiller",
+      "series": null,
       "pages": 1201,
-      "read_pages": 7,
-      "furthest": 14,
+      "ranges": [
+        [
+          0.0,
+          0.0008
+        ],
+        [
+          0.0033,
+          0.0058
+        ],
+        [
+          0.0092,
+          0.0117
+        ]
+      ],
+      "turns": 7,
       "secs": 332,
       "first": "2025-04-20",
       "last": "2025-04-21"
@@ -284,9 +900,23 @@
     {
       "title": "How to Take Smart Notes. One Simple Technique to Boost Writing, Learning and Thinking",
       "author": "Sönke Ahrens",
+      "series": null,
       "pages": 427,
-      "read_pages": 12,
-      "furthest": 93,
+      "ranges": [
+        [
+          0.1335,
+          0.1358
+        ],
+        [
+          0.1382,
+          0.1499
+        ],
+        [
+          0.2037,
+          0.2178
+        ]
+      ],
+      "turns": 14,
       "secs": 663,
       "first": "2025-04-24",
       "last": "2025-04-24"
@@ -294,9 +924,15 @@
     {
       "title": "Interpretation of Dreams (Barnes & Noble Classics Series)",
       "author": "Sigmund Freud",
+      "series": null,
       "pages": 1131,
-      "read_pages": 1,
-      "furthest": 2,
+      "ranges": [
+        [
+          0.0009,
+          0.0018
+        ]
+      ],
+      "turns": 1,
       "secs": 49,
       "first": "2025-05-03",
       "last": "2025-05-03"
@@ -304,9 +940,27 @@
     {
       "title": "Read Write Own",
       "author": "Chris Dixon",
+      "series": null,
       "pages": 831,
-      "read_pages": 20,
-      "furthest": 26,
+      "ranges": [
+        [
+          0.0,
+          0.0012
+        ],
+        [
+          0.006,
+          0.0108
+        ],
+        [
+          0.012,
+          0.0277
+        ],
+        [
+          0.0289,
+          0.0313
+        ]
+      ],
+      "turns": 21,
       "secs": 1186,
       "first": "2025-05-18",
       "last": "2025-06-11"
@@ -314,9 +968,19 @@
     {
       "title": "Map Reading and Land Navigation",
       "author": "FM 3-25.26",
+      "series": null,
       "pages": 288,
-      "read_pages": 3,
-      "furthest": 7,
+      "ranges": [
+        [
+          0.0069,
+          0.0104
+        ],
+        [
+          0.0174,
+          0.0243
+        ]
+      ],
+      "turns": 3,
       "secs": 32,
       "first": "2025-06-01",
       "last": "2025-06-01"
@@ -324,9 +988,31 @@
     {
       "title": "Headquarters Department of the Army - FM 7-22 Army Physical Readiness Training",
       "author": "N/A",
+      "series": null,
       "pages": 244,
-      "read_pages": 31,
-      "furthest": 65,
+      "ranges": [
+        [
+          0.0205,
+          0.0246
+        ],
+        [
+          0.082,
+          0.1434
+        ],
+        [
+          0.1475,
+          0.1516
+        ],
+        [
+          0.1557,
+          0.2049
+        ],
+        [
+          0.2623,
+          0.2664
+        ]
+      ],
+      "turns": 48,
       "secs": 2054,
       "first": "2025-06-11",
       "last": "2025-06-12"
@@ -334,9 +1020,67 @@
     {
       "title": "ARN30964-FM 7-22-001-WEB-4",
       "author": "Unknown",
+      "series": null,
       "pages": 1274,
-      "read_pages": 262,
-      "furthest": 553,
+      "ranges": [
+        [
+          0.0,
+          0.002
+        ],
+        [
+          0.0108,
+          0.0173
+        ],
+        [
+          0.0184,
+          0.0205
+        ],
+        [
+          0.0216,
+          0.0227
+        ],
+        [
+          0.1805,
+          0.2065
+        ],
+        [
+          0.2076,
+          0.2108
+        ],
+        [
+          0.2144,
+          0.2224
+        ],
+        [
+          0.2234,
+          0.2265
+        ],
+        [
+          0.2275,
+          0.2285
+        ],
+        [
+          0.2295,
+          0.2906
+        ],
+        [
+          0.2916,
+          0.2926
+        ],
+        [
+          0.2946,
+          0.3427
+        ],
+        [
+          0.3437,
+          0.3848
+        ],
+        [
+          0.4335,
+          0.4346
+        ]
+      ],
+      "turns": 265,
       "secs": 15552,
       "first": "2025-06-12",
       "last": "2025-06-20"
@@ -344,9 +1088,59 @@
     {
       "title": "Sword and Scimitar",
       "author": "Raymond Ibrahim, Victor Davis Hanson",
+      "series": null,
       "pages": 1077,
-      "read_pages": 58,
-      "furthest": 724,
+      "ranges": [
+        [
+          0.0,
+          0.0009
+        ],
+        [
+          0.0019,
+          0.0019
+        ],
+        [
+          0.0029,
+          0.0029
+        ],
+        [
+          0.0046,
+          0.0056
+        ],
+        [
+          0.0084,
+          0.0102
+        ],
+        [
+          0.0121,
+          0.013
+        ],
+        [
+          0.0139,
+          0.0186
+        ],
+        [
+          0.0341,
+          0.0616
+        ],
+        [
+          0.0649,
+          0.0774
+        ],
+        [
+          0.1345,
+          0.1346
+        ],
+        [
+          0.6715,
+          0.6715
+        ],
+        [
+          0.6716,
+          0.6716
+        ]
+      ],
+      "turns": 127,
       "secs": 6981,
       "first": "2025-06-17",
       "last": "2025-06-28"
@@ -354,9 +1148,19 @@
     {
       "title": "The prince",
       "author": "Niccolò Machiavelli; Peter E. Bondanella",
+      "series": null,
       "pages": 213,
-      "read_pages": 11,
-      "furthest": 13,
+      "ranges": [
+        [
+          0.0,
+          0.0141
+        ],
+        [
+          0.0235,
+          0.061
+        ]
+      ],
+      "turns": 15,
       "secs": 1057,
       "first": "2025-07-24",
       "last": "2025-08-15"
@@ -364,9 +1168,15 @@
     {
       "title": "My Indian Mutiny Diary",
       "author": "Sir William Howard Russell",
+      "series": null,
       "pages": 831,
-      "read_pages": 1,
-      "furthest": 17,
+      "ranges": [
+        [
+          0.0193,
+          0.0205
+        ]
+      ],
+      "turns": 1,
       "secs": 120,
       "first": "2025-08-02",
       "last": "2025-08-02"
@@ -374,9 +1184,19 @@
     {
       "title": "Unknown - My Indian mutiny diary",
       "author": "N/A",
+      "series": null,
       "pages": 316,
-      "read_pages": 4,
-      "furthest": 12,
+      "ranges": [
+        [
+          0.019,
+          0.0222
+        ],
+        [
+          0.0285,
+          0.038
+        ]
+      ],
+      "turns": 4,
       "secs": 160,
       "first": "2025-08-02",
       "last": "2025-08-02"
@@ -384,9 +1204,31 @@
     {
       "title": "The ARTHASHASTRA",
       "author": "Kautilya",
+      "series": null,
       "pages": 1815,
-      "read_pages": 10,
-      "furthest": 1532,
+      "ranges": [
+        [
+          0.0,
+          0.0011
+        ],
+        [
+          0.0022,
+          0.0028
+        ],
+        [
+          0.0055,
+          0.0061
+        ],
+        [
+          0.8402,
+          0.8408
+        ],
+        [
+          0.8413,
+          0.8441
+        ]
+      ],
+      "turns": 11,
       "secs": 669,
       "first": "2025-08-15",
       "last": "2025-09-20"
@@ -394,9 +1236,23 @@
     {
       "title": "Investment Analysis and Portfolio Management",
       "author": "Frank K. Reilly, Keith C. Brown",
+      "series": null,
       "pages": 6041,
-      "read_pages": 3,
-      "furthest": 2243,
+      "ranges": [
+        [
+          0.0008,
+          0.001
+        ],
+        [
+          0.0025,
+          0.0026
+        ],
+        [
+          0.3711,
+          0.3713
+        ]
+      ],
+      "turns": 3,
       "secs": 125,
       "first": "2025-10-29",
       "last": "2025-10-29"
@@ -404,9 +1260,23 @@
     {
       "title": "Keith C. Brown - Investment Analysis and Portfolio Management",
       "author": "N/A",
+      "series": null,
       "pages": 1191,
-      "read_pages": 6,
-      "furthest": 434,
+      "ranges": [
+        [
+          0.0,
+          0.0008
+        ],
+        [
+          0.0017,
+          0.0034
+        ],
+        [
+          0.3627,
+          0.3644
+        ]
+      ],
+      "turns": 8,
       "secs": 56,
       "first": "2025-10-29",
       "last": "2025-10-29"
@@ -414,9 +1284,59 @@
     {
       "title": "Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems",
       "author": "Martin Kleppmann",
+      "series": null,
       "pages": 1697,
-      "read_pages": 69,
-      "furthest": 1335,
+      "ranges": [
+        [
+          0.0,
+          0.0005
+        ],
+        [
+          0.0009,
+          0.0014
+        ],
+        [
+          0.066,
+          0.0678
+        ],
+        [
+          0.0813,
+          0.1019
+        ],
+        [
+          0.1031,
+          0.1102
+        ],
+        [
+          0.1114,
+          0.1131
+        ],
+        [
+          0.1173,
+          0.1179
+        ],
+        [
+          0.119,
+          0.1202
+        ],
+        [
+          0.1232,
+          0.1243
+        ],
+        [
+          0.1249,
+          0.1255
+        ],
+        [
+          0.132,
+          0.1361
+        ],
+        [
+          0.7861,
+          0.7867
+        ]
+      ],
+      "turns": 88,
       "secs": 4484,
       "first": "2025-12-17",
       "last": "2026-04-19"
@@ -424,9 +1344,27 @@
     {
       "title": "A Backpack, a Bear, and Eight Crates of Vodka: A Memoir",
       "author": "Lev Golinkin",
+      "series": null,
       "pages": 618,
-      "read_pages": 9,
-      "furthest": 16,
+      "ranges": [
+        [
+          0.0,
+          0.0016
+        ],
+        [
+          0.0081,
+          0.0113
+        ],
+        [
+          0.0146,
+          0.0162
+        ],
+        [
+          0.0178,
+          0.0259
+        ]
+      ],
+      "turns": 11,
       "secs": 4048,
       "first": "2026-01-15",
       "last": "2026-03-21"
@@ -434,9 +1372,19 @@
     {
       "title": "Rich Dad's Guide to Investing",
       "author": "Robert T. Kiyosaki",
+      "series": null,
       "pages": 748,
-      "read_pages": 4,
-      "furthest": 69,
+      "ranges": [
+        [
+          0.0,
+          0.0013
+        ],
+        [
+          0.0882,
+          0.0922
+        ]
+      ],
+      "turns": 6,
       "secs": 4250,
       "first": "2026-02-02",
       "last": "2026-02-05"
@@ -444,9 +1392,35 @@
     {
       "title": "Taiwan Travelogue",
       "author": "Shuang-zi Yang",
+      "series": null,
       "pages": 658,
-      "read_pages": 44,
-      "furthest": 52,
+      "ranges": [
+        [
+          0.0,
+          0.0061
+        ],
+        [
+          0.0106,
+          0.0152
+        ],
+        [
+          0.0167,
+          0.0334
+        ],
+        [
+          0.035,
+          0.038
+        ],
+        [
+          0.041,
+          0.076
+        ],
+        [
+          0.0775,
+          0.079
+        ]
+      ],
+      "turns": 55,
       "secs": 6415,
       "first": "2026-06-01",
       "last": "2026-08-26"
@@ -454,9 +1428,31 @@
     {
       "title": "Firepower",
       "author": "Paul Lockhart",
+      "series": null,
       "pages": 1465,
-      "read_pages": 60,
-      "furthest": 78,
+      "ranges": [
+        [
+          0.0,
+          0.0007
+        ],
+        [
+          0.0041,
+          0.0048
+        ],
+        [
+          0.0075,
+          0.0082
+        ],
+        [
+          0.013,
+          0.0287
+        ],
+        [
+          0.03,
+          0.0532
+        ]
+      ],
+      "turns": 91,
       "secs": 10989,
       "first": "2026-08-26",
       "last": "2026-11-04"
@@ -464,9 +1460,15 @@
     {
       "title": "Shivaji His Life & Times By Gajanan Bhaskar Mehendale",
       "author": "Gajanan Bhaskar Mehendale",
+      "series": null,
       "pages": 2721,
-      "read_pages": 1,
-      "furthest": 1,
+      "ranges": [
+        [
+          0.0,
+          0.0004
+        ]
+      ],
+      "turns": 1,
       "secs": 160,
       "first": "2026-08-27",
       "last": "2026-08-27"
@@ -474,9 +1476,23 @@
     {
       "title": "The Dispensable Nation: American Foreign Policy in Retreat",
       "author": "Vali Nasr",
+      "series": null,
       "pages": 733,
-      "read_pages": 18,
-      "furthest": 25,
+      "ranges": [
+        [
+          0.0,
+          0.0014
+        ],
+        [
+          0.0068,
+          0.0123
+        ],
+        [
+          0.0164,
+          0.0341
+        ]
+      ],
+      "turns": 18,
       "secs": 3131,
       "first": "2026-11-19",
       "last": "2026-12-10"
@@ -484,9 +1500,23 @@
     {
       "title": "The Mysterious Benedict Society",
       "author": "Trenton Lee Stewart",
+      "series": "The Mysterious Benedict Society #1",
       "pages": 794,
-      "read_pages": 424,
-      "furthest": 431,
+      "ranges": [
+        [
+          0.0038,
+          0.0051
+        ],
+        [
+          0.0089,
+          0.3967
+        ],
+        [
+          0.398,
+          0.5428
+        ]
+      ],
+      "turns": 468,
       "secs": 34318,
       "first": "2026-12-22",
       "last": "2026-12-29"
