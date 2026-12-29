@@ -1,0 +1,12 @@
+{
+  "_about": [
+    "Books I read away from the Kobo, or before it, listed under \"Read elsewhere\" on /books/.",
+    "Edited by hand. KOReader has no record of these, so no chart or total counts them.",
+    "title, author: as shown; the cover is looked up on Open Library by these. series: optional. when: as precise as I remember, e.g. 2020 or March 2020. how: optional, e.g. paperback."
+  ],
+  "books": [
+    { "title": "The Hunger Games", "author": "Suzanne Collins", "series": "The Hunger Games #1", "when": "2020" },
+    { "title": "Catching Fire", "author": "Suzanne Collins", "series": "The Hunger Games #2", "when": "2020" },
+    { "title": "Mockingjay", "author": "Suzanne Collins", "series": "The Hunger Games #3", "when": "2020" }
+  ]
+}

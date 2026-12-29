@@ -411,6 +411,26 @@
   </p>
 </section>
 
+{{/* ---- Read elsewhere: books with no KOReader record, from data/shelf.json; no chart or total counts them ---- */}}
+{{ with hugo.Data.shelf.books }}
+<section class="bk-section">
+  <h2>Read elsewhere</h2>
+  <p class="bk-note">Books I read before the Kobo or away from it. KOReader has no record of them, so none of the numbers above count them.</p>
+  <table class="bk-table">
+    <thead><tr><th scope="col" colspan="2">Book</th><th scope="col" class="num">When</th></tr></thead>
+    <tbody>
+      {{ range . }}
+      <tr>
+        <td class="col-cover">{{ partial "books/cover-img.html" (dict "book" . "w" 22 "h" 33) }}</td>
+        <td><span class="bk-title">{{ .title }}</span><span class="bk-author">{{ .author }}</span>{{ $sub := slice }}{{ with .series }}{{ $sub = $sub | append . }}{{ end }}{{ with .how }}{{ $sub = $sub | append . }}{{ end }}{{ with $sub }}<span class="bk-sub">{{ delimit . ", " }}</span>{{ end }}</td>
+        <td class="num">{{ .when }}</td>
+      </tr>
+      {{ end }}
+    </tbody>
+  </table>
+</section>
+{{ end }}
+
 {{ partial "books/tooltip.html" . }}
 {{ else }}
 <h1>{{ .Title }}</h1>
