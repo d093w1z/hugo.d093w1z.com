@@ -88,33 +88,30 @@ Returns nil when there is no reading data yet.
 {{- end -}}
 {{- $books = sort $books "first" -}}
 
-{{- /* Sessions of the books that are shown, rolled up by day, month, weekday-hour, length and book.
-   *Books maps hold title -> seconds, *Sit maps hold sitting counts; they feed the chart tooltips. */ -}}
-{{- $byDay := dict -}}{{- $byMonth := dict -}}{{- $grid := dict -}}
+{{- /* Reading of the books that are shown, from the daily totals in data/reading.json (scripts/reading.jq),
+   rolled up by day, month and book. *Books maps hold title -> seconds, *Sit maps hold sitting counts; they feed
+   the chart tooltips. The weekday-hour grid and the sitting lengths come already summed over books. */ -}}
+{{- $byDay := dict -}}{{- $byMonth := dict -}}
 {{- $dayBooks := dict -}}{{- $daySit := dict -}}
 {{- $monthBooks := dict -}}{{- $monthSit := dict -}}{{- $monthDays := dict -}}
-{{- $gridSit := dict -}}
 {{- $bookSit := dict -}}{{- $bookDay := dict -}}{{- $bookDays := dict -}}{{- $seenDay := dict -}}
-{{- $lengths := slice -}}{{- $totalSecs := 0 -}}{{- $dayPages := dict -}}{{- $totalTurns := 0 -}}
-{{- range .sessions -}}
+{{- $totalSecs := 0 -}}{{- $dayPages := dict -}}{{- $totalTurns := 0 -}}
+{{- range .days -}}
   {{- $k := index $keyOf .b -}}
   {{- if and $k (index $shown $k) -}}
     {{- $name := (index $byKey $k).title -}}
     {{- $m := substr .d 0 7 -}}
-    {{- $g := printf "%d-%d" (int .w) (int .h) -}}
     {{- $byDay = merge $byDay (dict .d (add (index $byDay .d | default 0) .secs)) -}}
     {{- $dayPages = merge $dayPages (dict .d (add (index $dayPages .d | default 0) .pages)) -}}
     {{- $totalTurns = add $totalTurns .pages -}}
     {{- $byMonth = merge $byMonth (dict $m (add (index $byMonth $m | default 0) .secs)) -}}
-    {{- $grid = merge $grid (dict $g (add (index $grid $g | default 0) .secs)) -}}
     {{- $db := index $dayBooks .d | default dict -}}
     {{- $dayBooks = merge $dayBooks (dict .d (merge $db (dict $name (add (index $db $name | default 0) .secs)))) -}}
-    {{- $daySit = merge $daySit (dict .d (add (index $daySit .d | default 0) 1)) -}}
+    {{- $daySit = merge $daySit (dict .d (add (index $daySit .d | default 0) .sit)) -}}
     {{- $mb := index $monthBooks $m | default dict -}}
     {{- $monthBooks = merge $monthBooks (dict $m (merge $mb (dict $name (add (index $mb $name | default 0) .secs)))) -}}
-    {{- $monthSit = merge $monthSit (dict $m (add (index $monthSit $m | default 0) 1)) -}}
-    {{- $gridSit = merge $gridSit (dict $g (add (index $gridSit $g | default 0) 1)) -}}
-    {{- $bookSit = merge $bookSit (dict $k (add (index $bookSit $k | default 0) 1)) -}}
+    {{- $monthSit = merge $monthSit (dict $m (add (index $monthSit $m | default 0) .sit)) -}}
+    {{- $bookSit = merge $bookSit (dict $k (add (index $bookSit $k | default 0) .sit)) -}}
     {{- $bdm := index $bookDay $k | default dict -}}
     {{- $bookDay = merge $bookDay (dict $k (merge $bdm (dict .d (add (index $bdm .d | default 0) .secs)))) -}}
     {{- $bd := printf "%s|%s" $k .d -}}
@@ -126,10 +123,16 @@ Returns nil when there is no reading data yet.
         {{- $monthDays = merge $monthDays (dict $m (add (index $monthDays $m | default 0) 1)) -}}
       {{- end -}}
     {{- end -}}
-    {{- $lengths = $lengths | append .secs -}}
     {{- $totalSecs = add $totalSecs .secs -}}
   {{- end -}}
 {{- end -}}
+{{- $grid := dict -}}{{- $gridSit := dict -}}
+{{- range .grid -}}
+  {{- $g := printf "%d-%d" (int .w) (int .h) -}}
+  {{- $grid = merge $grid (dict $g .secs) -}}
+  {{- $gridSit = merge $gridSit (dict $g .sit) -}}
+{{- end -}}
+{{- $lengths := .lengths | default slice -}}
 {{- /* Attach sitting and day counts to each book. */ -}}
 {{- $withCounts := slice -}}
 {{- range $books -}}
