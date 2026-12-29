@@ -1,0 +1,44 @@
+{{- /*
+What Open Library knows about a book: (dict "genre" s "cover_i" n "subjects" slice). Fetched at build time, cached by CI.
+Search by title and first author; if that finds no subjects, a looser search, kept only when the title it finds starts
+the same way as ours (the loose search alone matches the wrong book too often).
+Call it with partialCached "books/meta.html" $book $book.title.
+*/ -}}
+{{- $fields := "title,cover_i,subject" -}}
+{{- $author := index (split .author ",") 0 | strings.TrimSpace -}}
+{{- $doc := dict -}}
+{{- $q := printf "https://openlibrary.org/search.json?title=%s&author=%s&limit=1&fields=%s" (urlquery .title) (urlquery $author) $fields -}}
+{{- with try (resources.GetRemote $q) }}{{ with .Value }}{{ with (. | transform.Unmarshal).docs }}{{ $doc = index . 0 }}{{ end }}{{ end }}{{ end -}}
+{{- if not $doc.subject -}}
+  {{- $last := index (last 1 (split $author " ")) 0 | default "" -}}
+  {{- $q = printf "https://openlibrary.org/search.json?q=%s&limit=1&fields=%s" (urlquery (printf "%s %s" .title $last)) $fields -}}
+  {{- with try (resources.GetRemote $q) }}{{ with .Value }}{{ with (. | transform.Unmarshal).docs -}}
+    {{- $d := index . 0 -}}
+    {{- if hasPrefix (lower ($d.title | default "")) (lower (index (split $.title ":") 0)) -}}
+      {{- $doc = merge $d $doc -}}
+    {{- end -}}
+  {{- end }}{{ end }}{{ end -}}
+{{- end -}}
+{{- /* A subject heading, from the first rule whose words appear in Open Library's subjects. Order matters:
+   fiction first, broad "history" late. Books with no match get none; set "genre" in data/books.json for those. */ -}}
+{{- $rules := slice
+  (slice "Fiction" "fiction" "novel" "literature")
+  (slice "Computing" "computer" "software" "database" "programming" "web site" "information science")
+  (slice "Military" "military" "army" "warfare")
+  (slice "Economics and money" "economic" "finance" "business" "invest" "capitalism")
+  (slice "Politics" "politic" "foreign relations" "government")
+  (slice "Philosophy" "philosophy")
+  (slice "Psychology" "psycholog" "personality" "typology")
+  (slice "Language" "language" "grammar")
+  (slice "Biography" "biography" "memoir")
+  (slice "History" "history" "historiography")
+  (slice "Learning" "methodology" "research" "note-taking" "study skills") -}}
+{{- $all := lower (delimit ($doc.subject | default slice) "|") | replaceRE `non-?fiction` "" -}}
+{{- $genre := "" -}}
+{{- range $rules -}}
+  {{- $r := . -}}
+  {{- if not $genre -}}
+    {{- range after 1 $r }}{{ if and (not $genre) (strings.Contains $all .) }}{{ $genre = index $r 0 }}{{ end }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "genre" $genre "cover_i" ($doc.cover_i | default 0) "subjects" ($doc.subject | default slice) -}}

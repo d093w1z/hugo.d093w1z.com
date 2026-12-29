@@ -293,13 +293,45 @@
 </section>
 </div>
 
-{{/* ---- Timeline: one line per book from first to last day read ---- */}}
+{{/* ---- Time by subject ---- */}}
+{{ $gs := dict }}
+{{ range $books }}{{ $g := .genre | default "Unsorted" }}{{ $x := index $gs $g | default (dict "secs" 0 "books" slice) }}{{ $gs = merge $gs (dict $g (dict "secs" (add $x.secs .secs) "books" ($x.books | append .title))) }}{{ end }}
+{{ $grows := slice }}{{ range $g, $x := $gs }}{{ $grows = $grows | append (dict "g" $g "secs" $x.secs "books" $x.books "last" (eq $g "Unsorted")) }}{{ end }}
+{{ $grows = sort (sort $grows "secs" "desc") "last" }}
+{{ $gmx := 1 }}{{ range $grows }}{{ $gmx = math.Max $gmx .secs }}{{ end }}
+{{ $sw := 460 }}{{ $lw := 130 }}{{ $rh := 22 }}
+<section class="bk-section">
+  <h2>By subject</h2>
+  <p class="bk-note">Time spent on each subject. Subjects come from Open Library's catalogue, or from my own notes where it has none.</p>
+  <figure class="viz narrow">
+    <svg viewBox="0 0 {{ $sw }} {{ mul (len $grows) $rh }}" role="img" aria-labelledby="subj-title">
+      <title id="subj-title">Hours read by subject</title>
+      {{ range $i, $r := $grows }}
+        {{ $bwid := mul (div $r.secs (float $gmx)) (sub $sw $lw 100) }}
+        {{ $y := mul $i $rh }}
+        {{ $tip := printf "%s|%s, %s%% of my reading|%d %s: %s" $r.g (partial "books/hours.html" $r.secs) (lang.FormatNumber 0 (mul 100 (div $r.secs (float (math.Max 1 $m.totalSecs))))) (len $r.books) (cond (eq (len $r.books) 1) "book" "books") (delimit (first 4 $r.books) "; ") }}
+        {{ if gt (len $r.books) 4 }}{{ $tip = printf "%s; and %d more" $tip (sub (len $r.books) 4) }}{{ end }}
+        <g class="hit" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title>
+          <rect class="hitbox" x="0" y="{{ $y }}" width="{{ $sw }}" height="{{ $rh }}"/>
+          <text class="axis axis-strong" x="0" y="{{ add $y 15 }}">{{ $r.g }}</text>
+          <rect class="bar{{ if $r.last }} bar-muted{{ end }}" x="{{ $lw }}" y="{{ add $y 4 }}" width="{{ math.Max 1 $bwid }}" height="{{ sub $rh 8 }}" rx="2"/>
+          <text class="axis" x="{{ add $lw $bwid 6 }}" y="{{ add $y 15 }}">{{ partial "books/hours.html" $r.secs }}, {{ len $r.books }} {{ cond (eq (len $r.books) 1) "book" "books" }}</text>
+        </g>
+      {{ end }}
+    </svg>
+  </figure>
+</section>
+
+{{/* ---- Timeline: a row per book, a mark for each day I read it, over a faint line from first day to last ---- */}}
 {{ $span := math.Max 1 (($today.Sub $start).Hours) }}
 {{ $row := 20 }}{{ $tw := 900 }}{{ $lab := 250 }}
 {{ $plot := sub $tw $lab 8 }}
 <section class="bk-section">
-  <h2>Book by book</h2>
-  <p class="bk-note">Each line runs from the day I first opened a book to the last. A filled dot means I finished it.</p>
+  <div class="bk-section-head">
+    <h2>Book by book</h2>
+    {{ partial "books/key.html" (slice "-" "under 15 min" "15–30" "30–60" "1 hour+") }}
+  </div>
+  <p class="bk-note">Each mark is a day I read the book, shaded by how long; the faint line runs from the first day to the last. A filled dot means I finished it.</p>
   <figure class="viz scroll">
     <svg viewBox="0 0 {{ $tw }} {{ add (mul (len $books) $row) 22 }}" role="img" aria-labelledby="timeline-title">
       <title id="timeline-title">When I read each book</title>
@@ -320,8 +352,16 @@
         <g class="hit" data-tip="{{ $tip }}"><title>{{ replace $tip "|" ", " }}</title>
           <rect class="hitbox" x="0" y="{{ sub $y 10 }}" width="{{ $tw }}" height="{{ $row }}"/>
           <text class="label" x="0" y="{{ add $y 4 }}">{{ truncate 40 $b.title }}</text>
-          <line class="span" x1="{{ $x1 }}" x2="{{ math.Max $x2 (add $x1 1) }}" y1="{{ $y }}" y2="{{ $y }}"/>
-          <circle class="{{ if eq $b.status "finished" }}done{{ else }}open{{ end }}" cx="{{ $x2 }}" cy="{{ $y }}" r="3.5"/>
+          <line class="span-faint" x1="{{ $x1 }}" x2="{{ math.Max $x2 (add $x1 1) }}" y1="{{ $y }}" y2="{{ $y }}"/>
+          {{ $dw := math.Max 3 (div $plot (div $span 24)) }}
+          {{ range $d, $s := index $m.bookDay (lower $b.title) }}
+            {{ $dx := add $lab 4 (mul (div (((time.AsTime $d).Sub $start).Hours) $span) $plot) }}
+            {{ $min := div $s 60 }}
+            {{ $lv := cond (lt $min 15) 1 (cond (lt $min 30) 2 (cond (lt $min 60) 3 4)) }}
+            {{ $dt := printf "%s|%s|%s" $b.title ((time.AsTime $d).Format "Monday 2 January 2006") (partial "books/minutes.html" $s) }}
+            <rect class="l{{ $lv }}" x="{{ sub $dx (div $dw 2) }}" y="{{ sub $y 5 }}" width="{{ $dw }}" height="10" rx="1" data-tip="{{ $dt }}"><title>{{ replace $dt "|" ", " }}</title></rect>
+          {{ end }}
+          {{ if eq $b.status "finished" }}<circle class="done" cx="{{ add $x2 7 }}" cy="{{ $y }}" r="3.5"/>{{ end }}
         </g>
       {{ end }}
     </svg>
@@ -350,7 +390,7 @@
       {{ range . }}
       <tr>
         <td class="col-cover">{{ partial "books/cover-img.html" (dict "book" . "w" 22 "h" 33) }}</td>
-        <td><span class="bk-title">{{ .title }}</span><span class="bk-author">{{ .author }}</span>{{ with .series }}<span class="bk-sub">{{ . }}</span>{{ end }}</td>
+        <td><span class="bk-title">{{ .title }}</span><span class="bk-author">{{ .author }}</span>{{ $sub := slice }}{{ with .genre }}{{ $sub = $sub | append . }}{{ end }}{{ with .series }}{{ $sub = $sub | append . }}{{ end }}{{ with $sub }}<span class="bk-sub">{{ delimit . ", " }}</span>{{ end }}</td>
         <td class="col-progress">{{ partial "books/progress.html" . }}</td>
         <td class="num">{{ partial "books/hours.html" .secs }}</td>
         <td class="num col-wide">{{ .pages_read }}{{ if gt .turns (add .pages_read 5) }}<span class="bk-sub">{{ .turns }} turns</span>{{ end }}</td>

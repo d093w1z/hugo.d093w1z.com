@@ -2,7 +2,7 @@
   "_about": [
     "Curation for the /books/ page. Keys are titles exactly as KOReader stores them.",
     "title: name to show; entries with the same title are merged into one book.",
-    "author: author to show. series: series to show (KOReader's own is used otherwise). status: finished | stopped | reading (otherwise worked out from the data).",
+    "author: author to show. series: series to show (KOReader's own is used otherwise). genre: subject for the page, when Open Library has none or gets it wrong. status: finished | stopped | reading (otherwise worked out from the data).",
     "hide: true leaves it out of data/reading.json entirely, so it never reaches the public repo.",
     "Books whose author is empty, N/A or Unknown are left out unless listed here.",
     "isbn or cover (an image URL) pick the cover when the automatic Open Library lookup gets it wrong.",
@@ -12,10 +12,12 @@
     "title": "Designing Data-Intensive Applications"
   },
   "Lords of the Deccan: Southern India From the Chalukyas to the Cholas": {
-    "title": "Lords of the Deccan"
+    "title": "Lords of the Deccan",
+    "genre": "History"
   },
   "Six-Minute X-Ray: Rapid Behavior Profiling": {
-    "title": "Six-Minute X-Ray"
+    "title": "Six-Minute X-Ray",
+    "genre": "Psychology"
   },
   "A Backpack, a Bear, and Eight Crates of Vodka: A Memoir": {
     "title": "A Backpack, a Bear, and Eight Crates of Vodka"
@@ -34,19 +36,23 @@
     "author": "Niccolò Machiavelli"
   },
   "Shivaji His Life & Times By Gajanan Bhaskar Mehendale": {
-    "title": "Shivaji: His Life and Times"
+    "title": "Shivaji: His Life and Times",
+    "genre": "History"
   },
   "ARN30964-FM 7-22-001-WEB-4": {
     "title": "FM 7-22: Holistic Health and Fitness",
-    "author": "US Army"
+    "author": "US Army",
+    "genre": "Military"
   },
   "Headquarters Department of the Army - FM 7-22 Army Physical Readiness Training": {
     "title": "FM 7-22: Army Physical Readiness Training",
-    "author": "US Army"
+    "author": "US Army",
+    "genre": "Military"
   },
   "Army Doctrine Publication ADP 6-22 Army Leadership and the Profession Change 1 November 2019": {
     "title": "ADP 6-22: Army Leadership and the Profession",
-    "author": "US Army"
+    "author": "US Army",
+    "genre": "Military"
   },
   "Map Reading and Land Navigation": {
     "title": "FM 3-25.26: Map Reading and Land Navigation",
@@ -93,10 +99,12 @@
   },
   "shivajihistimes00sarkrich.kepub": {
     "title": "Shivaji and His Times",
-    "author": "Jadunath Sarkar"
+    "author": "Jadunath Sarkar",
+    "genre": "History"
   },
   "Oh Shit, Git!?!": {
-    "author": "Julia Evans, Katie Sylor-Miller"
+    "author": "Julia Evans, Katie Sylor-Miller",
+    "genre": "Computing"
   },
   "Subtle Art of Not Giving a Fuck, The - Mark Manson (1108)": {
     "title": "The Subtle Art of Not Giving a F*ck",
@@ -118,5 +126,20 @@
   },
   "The Times of India [Fri, 17 Jan 2025]": {
     "hide": true
+  },
+  "The Shortest History of War": {
+    "genre": "Military"
+  },
+  "Crime and Punishment": {
+    "genre": "Fiction"
+  },
+  "Taiwan Travelogue": {
+    "genre": "Fiction"
+  },
+  "The Company of Women": {
+    "genre": "Fiction"
+  },
+  "A Foundation Course in Reading German": {
+    "genre": "Language"
   }
 }

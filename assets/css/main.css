@@ -217,9 +217,9 @@ details.toc li { margin: 0.2rem 0; }
 .viz .hit:hover .bar { fill: var(--l4); }
 .viz .hitbox { fill: transparent; }
 .viz .hit:hover .hitbox { fill: var(--code-bg); }
-.viz .span { stroke: var(--l3); stroke-width: 2; stroke-linecap: round; }
+.viz .span-faint { stroke: var(--rule); stroke-width: 1; }
+.viz .bar-muted { fill: var(--l1); }
 .viz .done { fill: var(--l4); stroke: var(--paper); stroke-width: 1.5; }
-.viz .open { fill: var(--paper); stroke: var(--l3); stroke-width: 1.5; }
 .viz .hit:hover .label { fill: var(--link); }
 .l0 { fill: var(--l0); background: var(--l0); }
 .l1 { fill: var(--l1); background: var(--l1); }
@@ -231,6 +231,7 @@ details.toc li { margin: 0.2rem 0; }
 .calendar, .viz.scroll { overflow-x: auto; }
 .calendar svg, .viz.scroll svg { min-width: 40rem; }
 /* Recent days are the point of this chart: on a narrow screen it opens scrolled to the right end. */
+.viz.narrow { max-width: 36rem; }
 .viz.recent { direction: rtl; }
 .viz.recent svg { direction: ltr; }
 details.data { margin-top: 0.75rem; font-size: 0.875rem; }

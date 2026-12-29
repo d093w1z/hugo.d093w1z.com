@@ -1,6 +1,6 @@
-{{- /* Colour key for the shaded grids: five labels for steps l0..l4; empty labels are left out. */ -}}
+{{- /* Colour key for the shaded grids: five labels for steps l0..l4. An empty label shows the swatch alone; "-" leaves the step out. */ -}}
 <p class="bk-key" aria-hidden="true">
-  {{- range $i, $label := . -}}
+  {{- range $i, $label := . -}}{{ if ne $label "-" }}
   <span><i class="l{{ $i }}"></i>{{ with $label }} {{ . }}{{ end }}</span>
-  {{- end -}}
+  {{- end }}{{ end -}}
 </p>

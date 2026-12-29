@@ -15,12 +15,13 @@ Returns nil when there is no reading data yet.
 {{- range .books -}}
   {{- $b := . -}}
   {{- $hide := in $anon $b.author -}}
-  {{- $title := $b.title -}}{{- $author := $b.author -}}{{- $series := $b.series | default "" -}}{{- $status := "" -}}{{- $isbn := "" -}}{{- $cover := "" -}}
+  {{- $title := $b.title -}}{{- $author := $b.author -}}{{- $series := $b.series | default "" -}}{{- $genre := "" -}}{{- $status := "" -}}{{- $isbn := "" -}}{{- $cover := "" -}}
   {{- with index $cur $b.title -}}
     {{- $hide = .hide | default false -}}
     {{- $title = .title | default $title -}}
     {{- $author = .author | default $author -}}
     {{- $series = .series | default $series -}}
+    {{- $genre = .genre | default "" -}}
     {{- $status = .status | default "" -}}
     {{- $isbn = .isbn | default "" -}}
     {{- $cover = .cover | default "" -}}
@@ -30,7 +31,7 @@ Returns nil when there is no reading data yet.
     {{- /* parts: what was read, as from-to fractions of the book (ranges in scripts/reading.sql). */ -}}
     {{- $parts := slice -}}
     {{- range $b.ranges }}{{ $parts = $parts | append (dict "a" (index . 0) "z" (index . 1)) }}{{ end -}}
-    {{- $e := dict "title" $title "author" $author "series" $series "status" $status "secs" $b.secs "pages" $b.pages "turns" $b.turns "parts" $parts "refSecs" $b.secs "first" $b.first "last" $b.last "isbn" $isbn "cover" $cover -}}
+    {{- $e := dict "title" $title "author" $author "series" $series "genre" $genre "status" $status "secs" $b.secs "pages" $b.pages "turns" $b.turns "parts" $parts "refSecs" $b.secs "first" $b.first "last" $b.last "isbn" $isbn "cover" $cover -}}
     {{- with index $byKey $k -}}
       {{- /* Another copy of the same book: add time and page turns, pool the parts read (overlaps are joined below),
          and count pages by the copy I spent longest in (copies can differ: a PDF may have twice an EPUB's pages). */ -}}
@@ -44,6 +45,7 @@ Returns nil when there is no reading data yet.
             "first" (cond (lt $b.first .first) $b.first .first)
             "last" (cond (gt $b.last .last) $b.last .last)
             "series" (.series | default $series)
+            "genre" (.genre | default $genre)
             "status" (.status | default $status)
             "isbn" (.isbn | default $isbn)
             "cover" (.cover | default $cover)) -}}
@@ -72,7 +74,9 @@ Returns nil when there is no reading data yet.
     {{- if ge $ca 0.0 }}{{ $read = add $read (sub $cz $ca) }}{{ end -}}
     {{- $read = math.Min 1 $read -}}{{- $got = math.Min 1 $got -}}
     {{- $pagesRead := int (math.Round (mul $read $e.pages)) -}}
-    {{- $e = merge $e (dict "read" $read "got" $got "pages_read" $pagesRead) -}}
+    {{- /* Subject from Open Library; a "genre" in data/books.json wins. (Its publication years are skipped: they often belong to a later edition.) */ -}}
+    {{- $meta := partialCached "books/meta.html" $e $e.title -}}
+    {{- $e = merge $e (dict "read" $read "got" $got "pages_read" $pagesRead "genre" ($e.genre | default $meta.genre)) -}}
     {{- $s := $e.status -}}
     {{- if not $s -}}
       {{- $s = cond (ge $e.read 0.95) "finished" (cond (le (($today.Sub (time.AsTime $e.last)).Hours) 720) "reading" "aside") -}}
@@ -90,7 +94,7 @@ Returns nil when there is no reading data yet.
 {{- $dayBooks := dict -}}{{- $daySit := dict -}}
 {{- $monthBooks := dict -}}{{- $monthSit := dict -}}{{- $monthDays := dict -}}
 {{- $gridSit := dict -}}
-{{- $bookSit := dict -}}{{- $bookDays := dict -}}{{- $seenDay := dict -}}
+{{- $bookSit := dict -}}{{- $bookDay := dict -}}{{- $bookDays := dict -}}{{- $seenDay := dict -}}
 {{- $lengths := slice -}}{{- $totalSecs := 0 -}}{{- $dayPages := dict -}}{{- $totalTurns := 0 -}}
 {{- range .sessions -}}
   {{- $k := index $keyOf .b -}}
@@ -111,6 +115,8 @@ Returns nil when there is no reading data yet.
     {{- $monthSit = merge $monthSit (dict $m (add (index $monthSit $m | default 0) 1)) -}}
     {{- $gridSit = merge $gridSit (dict $g (add (index $gridSit $g | default 0) 1)) -}}
     {{- $bookSit = merge $bookSit (dict $k (add (index $bookSit $k | default 0) 1)) -}}
+    {{- $bdm := index $bookDay $k | default dict -}}
+    {{- $bookDay = merge $bookDay (dict $k (merge $bdm (dict .d (add (index $bdm .d | default 0) .secs)))) -}}
     {{- $bd := printf "%s|%s" $k .d -}}
     {{- if not (index $seenDay $bd) -}}
       {{- $seenDay = merge $seenDay (dict $bd true) -}}
@@ -173,7 +179,7 @@ Returns nil when there is no reading data yet.
     "byDay" $byDay "byMonth" $byMonth "grid" $grid "days" $days
     "dayBooks" $dayBooks "daySit" $daySit "monthBooks" $monthBooks "monthSit" $monthSit "monthDays" $monthDays "gridSit" $gridSit
     "lengths" $lengths "median" $median "longest" $longest
-    "totalSecs" $totalSecs "totalTurns" $totalTurns "dayPages" $dayPages
+    "bookDay" $bookDay "totalSecs" $totalSecs "totalTurns" $totalTurns "dayPages" $dayPages
     "longDay" $longDay "pageDay" $pageDay "week" $week
     "best" $best "current" $current
 -}}
