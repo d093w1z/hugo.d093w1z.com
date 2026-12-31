@@ -54,21 +54,21 @@ author = "authors"
 
 [[menus.main]]
 name = "Posts"
-url = "/posts/"
+pageRef = "/posts"
 weight = 1
 [[menus.main]]
 name = "Projects"
-url = "/projects/"
+pageRef = "/projects"
 weight = 2
 [[menus.main]]
 name = "Books"
-url = "/books/"
+pageRef = "/books"
 weight = 3
 [[menus.main]]
 name = "About"
-url = "/about/"
+pageRef = "/about"
 weight = 4
 [[menus.main]]
 name = "Résumé"
-url = "/resume/"
+pageRef = "/resume"
 weight = 5
