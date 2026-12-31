@@ -18,6 +18,33 @@
       document.documentElement.dataset.theme = next;
       localStorage.setItem('theme', next);
     });
+    // Konami code: a terminal theme with a Polybar-style strip, for this tab only.
+    var seq = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a', keys = [], root = document.documentElement, tick;
+    function term(on) {
+      var old = document.querySelector('.polybar');
+      if (old) old.remove();
+      clearInterval(tick);
+      if (!on) { delete root.dataset.egg; sessionStorage.removeItem('egg'); return; }
+      root.dataset.egg = 'term';
+      sessionStorage.setItem('egg', 'term');
+      var bar = document.createElement('div'), links = [].slice.call(document.querySelectorAll('.site-header nav a')), here = -1;
+      links.forEach(function (a, i) { if (location.pathname.indexOf(a.getAttribute('href')) === 0) here = i; });
+      bar.className = 'polybar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.innerHTML = [1, 2, 3, 4, 5].map(function (n) { return '<span' + (n === here + 1 ? ' class="on"' : '') + '>' + n + '</span>'; }).join('') + '<span class="hint">esc to exit</span><span class="clock"></span>';
+      var clock = bar.querySelector('.clock');
+      function now() { clock.textContent = new Date().toTimeString().slice(0, 5); }
+      now();
+      tick = setInterval(now, 10000);
+      document.body.prepend(bar);
+    }
+    addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root.dataset.egg) return term(false);
+      var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      keys = keys.concat(k).slice(-10);
+      if (keys.join(' ') === seq) { keys = []; term(!root.dataset.egg); }
+    });
+    if (root.dataset.egg) term(true);
     console.log('%c$ whoami\n%cd093w1z\n\nYou opened the console, so you might like the source:\nhttps://github.com/d093w1z/hugo.d093w1z.com\n\nLooking for root? Try /sudo/', 'font: bold 14px monospace', 'font: 12px monospace');
   </script>
 </body>

@@ -44,6 +44,25 @@
   --code-bg: #1f2226;
   --l0: #24282d; --l1: #2a5888; --l2: #3b73b0; --l3: #5b96d6; --l4: #9cc5f1;
 }
+/* Konami code easter egg: green phosphor terminal. */
+[data-egg=term] {
+  color-scheme: dark;
+  --paper: #0d110d;
+  --ink: #b8f5b8;
+  --muted: #6fae6f;
+  --rule: #1f3a1f;
+  --link: #7cf27c;
+  --code-bg: #142014;
+  --l0: #182418; --l1: #2c5a2c; --l2: #3f8a3f; --l3: #5cc05c; --l4: #a6f0a6;
+  --serif: var(--mono);
+  font-size: 0.9rem;
+}
+[data-egg=term] h1::after { content: "_"; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.polybar { position: sticky; top: 0; z-index: 9; display: flex; gap: 0.25rem; padding: 0.15rem 0.5rem; background: #050805; color: var(--muted); font: 0.8rem/1.6 var(--mono); }
+.polybar span { padding: 0 0.45em; }
+.polybar .on { background: var(--link); color: var(--paper); }
+.polybar .hint { margin-left: auto; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -324,7 +343,7 @@ details.data th[scope=row] { font-weight: 400; color: var(--muted); }
   .bk-stats > div { border-bottom: 1px solid var(--rule); }
 }
 
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } [data-egg=term] h1::after { animation: none; } }
 
 @media print {
   .site-header nav, .site-footer, .pager, details.toc, .anchor { display: none; }
